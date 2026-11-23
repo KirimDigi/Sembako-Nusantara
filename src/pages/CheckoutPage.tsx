@@ -18,7 +18,7 @@ export const CheckoutPage: React.FC = () => {
   const { isAuthenticated, currentUser, loginAsCustomer } = useAuth();
   const { language } = useLanguage();
 
-  const [paymentMethod, setPaymentMethod] = useState<'jpqr' | 'paypay' | 'konbini' | 'card' | 'bank' | 'cod'>('jpqr');
+  const [paymentMethod, setPaymentMethod] = useState<'transfer' | 'cod' | 'qris' | 'jpqr'>('transfer');
   const [courier, setCourier] = useState<'Yamato Transport' | 'Sagawa Express'>('Yamato Transport');
   const [selectedCurrency, setSelectedCurrency] = useState<CurrencyType>('JPY');
   const exchangeRate = getActiveExchangeRate();
@@ -392,9 +392,130 @@ export const CheckoutPage: React.FC = () => {
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {/* JPQR / JAPAN QRIS */}
+              {/* 1. Transfer Bank (IDR & Yen) */}
               <label
-                className={`p-4 rounded-xl border-2 cursor-pointer transition-all flex items-start gap-3 sm:col-span-2 ${
+                className={`p-4 rounded-xl border-2 cursor-pointer transition-all flex items-start gap-3 ${
+                  paymentMethod === 'transfer' ? 'border-blue-600 bg-blue-50/40 ring-2 ring-blue-600/20' : 'border-stone-200 hover:border-stone-300'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="payment"
+                  checked={paymentMethod === 'transfer'}
+                  onChange={() => setPaymentMethod('transfer')}
+                  className="mt-1"
+                />
+                <div className="flex-1">
+                  <div className="font-bold text-xs text-stone-900 flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-1.5">
+                      <span className="px-1.5 py-0.5 bg-blue-600 text-white text-[10px] font-bold rounded">Transfer</span>
+                      <span className="text-stone-900 font-bold">Transfer Bank (IDR & Yen)</span>
+                    </div>
+                    <span className="text-[10px] bg-blue-100 text-blue-800 font-bold px-2 py-0.5 rounded-full">Bank Resmi</span>
+                  </div>
+                  <p className="text-[11px] text-stone-500 mt-1">
+                    Transfer via Bank Indonesia (BCA, Mandiri, BRI, BNI) atau Rekening Jepang Yucho Bank (ゆうちょ銀行).
+                  </p>
+
+                  {paymentMethod === 'transfer' && (
+                    <div className="mt-3 p-3.5 bg-white rounded-xl border border-blue-200 shadow-xs space-y-2 animate-in fade-in">
+                      <p className="text-[11px] text-stone-700 font-bold flex items-center gap-1">
+                        <span className="material-symbols-outlined text-sm text-blue-600">account_balance</span>
+                        Rekening Pembayaran Toko:
+                      </p>
+                      <div className="text-[11px] text-stone-600 space-y-1 bg-blue-50/50 p-2.5 rounded-lg border border-blue-100">
+                        <p><strong>Yucho Bank (Yen JPY):</strong> 10190-87654321 (SEMBAKO NUSANTARA TOKYO)</p>
+                        <p><strong>Bank BCA (Rupiah IDR):</strong> 8830-1928-33 (PT SEMBAKO NUSANTARA GLOBAL)</p>
+                      </div>
+                      <p className="text-[10px] text-stone-400">Bukti transfer dapat diupload setelah pesanan dibuat atau konfirmasi via WhatsApp kasir.</p>
+                    </div>
+                  )}
+                </div>
+              </label>
+
+              {/* 2. Tunai / Cash (Toko & COD) */}
+              <label
+                className={`p-4 rounded-xl border-2 cursor-pointer transition-all flex items-start gap-3 ${
+                  paymentMethod === 'cod' ? 'border-emerald-600 bg-emerald-50/40 ring-2 ring-emerald-600/20' : 'border-stone-200 hover:border-stone-300'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="payment"
+                  checked={paymentMethod === 'cod'}
+                  onChange={() => setPaymentMethod('cod')}
+                  className="mt-1"
+                />
+                <div className="flex-1">
+                  <div className="font-bold text-xs text-stone-900 flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-1.5">
+                      <span className="px-1.5 py-0.5 bg-emerald-600 text-white text-[10px] font-bold rounded">Tunai</span>
+                      <span className="text-stone-900 font-bold">Bayar Tunai / Cash</span>
+                    </div>
+                    <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">Praktis di Tempat</span>
+                  </div>
+                  <p className="text-[11px] text-stone-500 mt-1">
+                    Bayar langsung saat belanja di toko fisik Tokyo atau tunai via COD saat kurir tiba.
+                  </p>
+
+                  {paymentMethod === 'cod' && (
+                    <div className="mt-3 p-3.5 bg-white rounded-xl border border-emerald-200 shadow-xs space-y-1 animate-in fade-in">
+                      <p className="text-[11px] text-emerald-800 font-bold flex items-center gap-1">
+                        <span className="material-symbols-outlined text-sm text-emerald-600">check_circle</span>
+                        Pembayaran Tunai Dikonfirmasi
+                      </p>
+                      <p className="text-[11px] text-stone-600">
+                        Siapkan uang pas saat menerima barang. Bebas biaya administrasi tambahan.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </label>
+
+              {/* 3. QRIS Indonesia */}
+              <label
+                className={`p-4 rounded-xl border-2 cursor-pointer transition-all flex items-start gap-3 ${
+                  paymentMethod === 'qris' ? 'border-stone-800 bg-stone-50/60 ring-2 ring-stone-800/20' : 'border-stone-200 hover:border-stone-300'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="payment"
+                  checked={paymentMethod === 'qris'}
+                  onChange={() => setPaymentMethod('qris')}
+                  className="mt-1"
+                />
+                <div className="flex-1">
+                  <div className="font-bold text-xs text-stone-900 flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-1.5">
+                      <span className="px-2 py-0.5 bg-stone-900 text-white text-[10px] font-black tracking-wider rounded">QRIS</span>
+                      <span className="text-stone-900 font-bold">QRIS Indonesia</span>
+                    </div>
+                    <span className="text-[10px] bg-stone-100 text-stone-800 font-bold px-2 py-0.5 rounded-full">⚡ Instan IDR</span>
+                  </div>
+                  <p className="text-[11px] text-stone-500 mt-1">
+                    Scan dari semua M-Banking Indonesia (BCA, Mandiri, BRI, BNI) & E-Wallet (GoPay, OVO, ShopeePay, DANA).
+                  </p>
+
+                  {paymentMethod === 'qris' && (
+                    <div className="mt-3 p-3.5 bg-white rounded-xl border border-stone-200 shadow-xs space-y-2 animate-in fade-in">
+                      <div className="flex items-center gap-3">
+                        <div className="w-16 h-16 bg-stone-50 rounded-lg border border-stone-300 flex items-center justify-center p-1">
+                          <span className="material-symbols-outlined text-3xl text-stone-800">qr_code_2</span>
+                        </div>
+                        <div className="text-[11px] text-stone-600 flex-1">
+                          <p className="font-bold text-stone-900">QRIS Nasional Indonesia</p>
+                          <p className="text-stone-500 mt-0.5">Barcode QRIS resmi akan tampil otomatis saat konfirmasi pesanan.</p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </label>
+
+              {/* 4. QRIS Japan / JPQR */}
+              <label
+                className={`p-4 rounded-xl border-2 cursor-pointer transition-all flex items-start gap-3 ${
                   paymentMethod === 'jpqr' ? 'border-[#c41230] bg-red-50/50 ring-2 ring-[#c41230]/20' : 'border-stone-200 hover:border-stone-300'
                 }`}
               >
@@ -408,164 +529,28 @@ export const CheckoutPage: React.FC = () => {
                 <div className="flex-1">
                   <div className="font-bold text-xs text-stone-900 flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-1.5">
-                      <span className="px-2 py-0.5 bg-[#c41230] text-white text-[10px] font-black tracking-wider rounded">QRIS</span>
-                      <span className="px-2 py-0.5 bg-red-100 text-[#c41230] text-[10px] font-bold rounded">JPQR</span>
-                      <span className="text-stone-900 font-bold">QRIS & JPQR (Scan QR Antarnegara)</span>
+                      <span className="px-2 py-0.5 bg-[#c41230] text-white text-[10px] font-black tracking-wider rounded">JPQR</span>
+                      <span className="text-stone-900 font-bold">QRIS Japan (JPQR 日本)</span>
                     </div>
-                    <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">⚡ Rekomendasi Bebas Biaya</span>
+                    <span className="text-[10px] bg-red-100 text-[#c41230] font-bold px-2 py-0.5 rounded-full">Standar Jepang</span>
                   </div>
-                  <p className="text-[11px] text-stone-600 mt-1.5 leading-relaxed">
-                    Bayar praktis 1 Barcode QR: Mendukung <strong>Aplikasi QRIS Indonesia</strong> (BCA, Mandiri, BRI, BNI, GoPay, OVO, ShopeePay, DANA) & <strong>E-Wallet Jepang</strong> (PayPay, d-Harai, au PAY, Merpay, Bank Pay).
+                  <p className="text-[11px] text-stone-500 mt-1">
+                    Scan via JPQR unified code standar kementerian Jepang untuk pembayaran cashless instan di Jepang.
                   </p>
 
                   {paymentMethod === 'jpqr' && (
-                    <div className="mt-3 p-4 bg-white rounded-xl border border-stone-200 shadow-xs flex flex-col sm:flex-row items-center gap-4 animate-in fade-in">
-                      <div className="w-32 h-32 bg-stone-50 rounded-xl border-2 border-dashed border-[#c41230] p-2 flex flex-col items-center justify-center text-center relative overflow-hidden group">
-                        <div className="w-full h-full bg-white rounded-lg flex flex-col items-center justify-center p-2 shadow-inner">
-                          <span className="material-symbols-outlined text-3xl text-[#c41230] animate-pulse">qr_code_scanner</span>
-                          <span className="text-[9px] font-black text-stone-800 uppercase mt-1 tracking-tighter">JPQR • QRIS</span>
-                          <span className="text-[8px] text-stone-400 font-medium">Barcode Scan</span>
+                    <div className="mt-3 p-3.5 bg-white rounded-xl border border-red-200 shadow-xs space-y-2 animate-in fade-in">
+                      <div className="flex items-center gap-3">
+                        <div className="w-16 h-16 bg-red-50 rounded-lg border border-red-200 flex items-center justify-center p-1">
+                          <span className="material-symbols-outlined text-3xl text-[#c41230]">qr_code_scanner</span>
                         </div>
-                        <div className="absolute inset-0 bg-[#c41230]/5 flex items-center justify-center">
-                          <span className="text-[9px] font-bold text-[#c41230] bg-white/90 px-1.5 py-0.5 rounded shadow-xs border border-red-200">
-                            Menunggu Barcode
-                          </span>
+                        <div className="text-[11px] text-stone-600 flex-1">
+                          <p className="font-bold text-[#c41230]">JPQR Unified QR Code</p>
+                          <p className="text-stone-500 mt-0.5">Kode standar QR Jepang langsung aktif saat pesanan dibuat.</p>
                         </div>
-                      </div>
-
-                      <div className="flex-1 text-left space-y-1">
-                        <div className="text-xs font-bold text-stone-800 flex items-center gap-1">
-                          <span className="material-symbols-outlined text-sm text-emerald-600">verified</span>
-                          <span>Instruksi Scan Pembayaran:</span>
-                        </div>
-                        <ol className="text-[11px] text-stone-500 space-y-1 list-decimal list-inside">
-                          <li>Klik tombol <strong>"Konfirmasi & Buat Pesanan"</strong>.</li>
-                          <li>Scan Barcode JPQR / QRIS dengan aplikasi Bank/E-Wallet Anda.</li>
-                          <li>
-                            Masukkan nominal pembayaran pas{' '}
-                            <strong className="text-[#c41230]">
-                              {selectedCurrency === 'IDR' ? formatIdr(grandTotalIdr) : formatJpy(grandTotal)}
-                            </strong>
-                            {selectedCurrency === 'IDR' && (
-                              <span className="text-[10px] text-stone-400 block sm:inline sm:ml-1">
-                                (Ekuivalen: {formatJpy(grandTotal)})
-                              </span>
-                            )}
-                          </li>
-                          <li>Pesanan akan diverifikasi secara otomatis & langsung diproses.</li>
-                        </ol>
                       </div>
                     </div>
                   )}
-                </div>
-              </label>
-
-              {/* PayPay */}
-              <label
-                className={`p-4 rounded-xl border-2 cursor-pointer transition-all flex items-start gap-3 ${
-                  paymentMethod === 'paypay' ? 'border-[#FF0033] bg-red-50/40 ring-1 ring-[#FF0033]' : 'border-stone-200 hover:border-stone-300'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="payment"
-                  checked={paymentMethod === 'paypay'}
-                  onChange={() => setPaymentMethod('paypay')}
-                  className="mt-1"
-                />
-                <div>
-                  <div className="font-bold text-xs text-stone-900 flex items-center gap-1.5">
-                    <span className="px-1.5 py-0.5 bg-[#FF0033] text-white text-[10px] font-bold rounded">PayPay</span>
-                    <span>QR & Aplikasi Pay-pay</span>
-                  </div>
-                  <p className="text-[11px] text-stone-500 mt-1">Scan kode QR PayPay instan tanpa biaya transfer.</p>
-                </div>
-              </label>
-
-              {/* Bank Transfer IDR / Yen */}
-              <label
-                className={`p-4 rounded-xl border-2 cursor-pointer transition-all flex items-start gap-3 ${
-                  paymentMethod === 'bank' ? 'border-blue-600 bg-blue-50/40 ring-1 ring-blue-600' : 'border-stone-200 hover:border-stone-300'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="payment"
-                  checked={paymentMethod === 'bank'}
-                  onChange={() => setPaymentMethod('bank')}
-                  className="mt-1"
-                />
-                <div>
-                  <div className="font-bold text-xs text-stone-900 flex items-center gap-1.5">
-                    <span className="px-1.5 py-0.5 bg-blue-600 text-white text-[10px] font-bold rounded">Transfer</span>
-                    <span>Transfer Bank (IDR / Yen)</span>
-                  </div>
-                  <p className="text-[11px] text-stone-500 mt-1">BCA, Mandiri, BRI, BNI serta Yucho Bank (ゆうちょ銀行).</p>
-                </div>
-              </label>
-
-              {/* Cash & COD */}
-              <label
-                className={`p-4 rounded-xl border-2 cursor-pointer transition-all flex items-start gap-3 ${
-                  paymentMethod === 'cod' ? 'border-emerald-600 bg-emerald-50/40 ring-1 ring-emerald-600' : 'border-stone-200 hover:border-stone-300'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="payment"
-                  checked={paymentMethod === 'cod'}
-                  onChange={() => setPaymentMethod('cod')}
-                  className="mt-1"
-                />
-                <div>
-                  <div className="font-bold text-xs text-stone-900 flex items-center gap-1.5">
-                    <span className="px-1.5 py-0.5 bg-emerald-600 text-white text-[10px] font-bold rounded">Cash / COD</span>
-                    <span>Tunai & COD (Bayar di Tempat)</span>
-                  </div>
-                  <p className="text-[11px] text-stone-500 mt-1">Bayar tunai kepada staf saat delivery atau kurir ekspedisi.</p>
-                </div>
-              </label>
-
-              {/* Debit / Credit Card */}
-              <label
-                className={`p-4 rounded-xl border-2 cursor-pointer transition-all flex items-start gap-3 ${
-                  paymentMethod === 'card' ? 'border-[#c41230] bg-red-50/40 ring-1 ring-[#c41230]' : 'border-stone-200 hover:border-stone-300'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="payment"
-                  checked={paymentMethod === 'card'}
-                  onChange={() => setPaymentMethod('card')}
-                  className="mt-1"
-                />
-                <div>
-                  <div className="font-bold text-xs text-stone-900 flex items-center gap-1.5">
-                    <span className="px-1.5 py-0.5 bg-stone-800 text-white text-[10px] font-bold rounded">Debit / CC</span>
-                    <span>Kartu Debit & Kredit</span>
-                  </div>
-                  <p className="text-[11px] text-stone-500 mt-1">Visa, Mastercard, JCB, American Express.</p>
-                </div>
-              </label>
-
-              {/* Konbini Pay */}
-              <label
-                className={`p-4 rounded-xl border-2 cursor-pointer transition-all flex items-start gap-3 sm:col-span-2 ${
-                  paymentMethod === 'konbini' ? 'border-[#c41230] bg-red-50/40 ring-1 ring-[#c41230]' : 'border-stone-200 hover:border-stone-300'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="payment"
-                  checked={paymentMethod === 'konbini'}
-                  onChange={() => setPaymentMethod('konbini')}
-                  className="mt-1"
-                />
-                <div>
-                  <div className="font-bold text-xs text-stone-900">
-                    🏪 Konbini Pay / E-Wallet Minimarket (コンビニ決済)
-                  </div>
-                  <p className="text-[11px] text-stone-500 mt-1">Lawson (Loppi), FamilyMart (FamiPort), 7-Eleven.</p>
                 </div>
               </label>
             </div>

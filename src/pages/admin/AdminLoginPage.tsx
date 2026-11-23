@@ -74,18 +74,6 @@ export const AdminLoginPage: React.FC = () => {
     }
   };
 
-  const handleQuickFill = () => {
-    setUserId('id0926');
-    setPassword('admin123');
-    setErrorMsg('');
-  };
-
-  const handleQuickFillKasir = () => {
-    setUserId('pos-3');
-    setPassword('5678');
-    setErrorMsg('');
-  };
-
   return (
     <div className="min-h-screen bg-[#FDF8F0] flex flex-col justify-center items-center px-4 py-12 relative overflow-hidden font-sans">
       {/* Background Decorative Gradient Orbs */}
@@ -198,37 +186,6 @@ export const AdminLoginPage: React.FC = () => {
             )}
           </button>
         </form>
-
-        {/* Quick Credentials Helpers */}
-        <div className="mt-5 pt-4 border-t border-stone-200">
-          <p className="text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-2 text-center">
-            Kredensial Login Resmi:
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={handleQuickFill}
-              className="py-2 px-2.5 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-xl text-xs font-bold flex flex-col items-center transition-colors border border-stone-200 cursor-pointer"
-            >
-              <span className="flex items-center gap-1 text-[11px] text-[#c41230]">
-                <span className="material-symbols-outlined text-xs">admin_panel_settings</span>
-                Super Admin
-              </span>
-              <span className="text-[10px] text-stone-500 font-mono mt-0.5">id0926</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleQuickFillKasir}
-              className="py-2 px-2.5 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-xl text-xs font-bold flex flex-col items-center transition-colors border border-stone-200 cursor-pointer"
-            >
-              <span className="flex items-center gap-1 text-[11px] text-emerald-700">
-                <span className="material-symbols-outlined text-xs">point_of_sale</span>
-                Kasir POS
-              </span>
-              <span className="text-[10px] text-stone-500 font-mono mt-0.5">pos-3 / 5678</span>
-            </button>
-          </div>
-        </div>
 
         {/* Back Link */}
         <div className="mt-5 pt-4 border-t border-stone-200 text-center">

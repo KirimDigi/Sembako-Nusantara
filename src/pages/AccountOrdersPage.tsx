@@ -1045,7 +1045,7 @@ export const AccountOrdersPage: React.FC = () => {
               </div>
               <div>
                 <p className="text-stone-500">Status Pembayaran:</p>
-                <p className="font-bold text-emerald-600">Lunas (Paid via JPQR / PayPay)</p>
+                <p className="font-bold text-emerald-600">Lunas (Paid via JPQR / QRIS)</p>
               </div>
             </div>
 

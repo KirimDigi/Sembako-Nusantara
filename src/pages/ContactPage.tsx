@@ -346,8 +346,8 @@ export const ContactPage: React.FC = () => {
                     <option value="Pelacakan Pengiriman Paket">
                       {language === 'JP' ? 'クール宅急便・配送状況の確認' : language === 'EN' ? 'Package Delivery Tracking' : 'Pelacakan Pengiriman Paket'}
                     </option>
-                    <option value="Bantuan Pembayaran JPQR / PayPay">
-                      {language === 'JP' ? 'JPQR / PayPay / コンビニ決済の質問' : language === 'EN' ? 'Payment Assistance' : 'Bantuan Pembayaran JPQR / PayPay'}
+                    <option value="Bantuan Pembayaran (Transfer / QRIS / Tunai)">
+                      {language === 'JP' ? 'お支払い方法（振込・QRIS・現金）のご質問' : language === 'EN' ? 'Payment Assistance' : 'Bantuan Pembayaran (Transfer / QRIS / Tunai)'}
                     </option>
                     <option value="Pendaftaran Mitra Komunitas">
                       {language === 'JP' ? 'パートナー提携・コミュニティ参加' : language === 'EN' ? 'Community Partner Program' : 'Pendaftaran Mitra Komunitas'}
@@ -711,25 +711,25 @@ export const ContactPage: React.FC = () => {
               <span className="px-2.5 py-1 rounded-lg bg-[#c41230] text-white font-black">
                 📱 QRIS / JPQR
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-stone-700 text-white font-bold">
-                {language === 'JP' ? '💳 デビット / クレジットカード' : language === 'EN' ? '💳 Debit / CC' : '💳 Debit / CC'}
+              <span className="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold">
+                {language === 'JP' ? '🏦 銀行振込 (IDR/円)' : language === 'EN' ? '🏦 Bank Transfer' : '🏦 Transfer (IDR/Yen)'}
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-purple-700/80 text-white font-bold">
-                {language === 'JP' ? '📲 電子マネー' : language === 'EN' ? '📲 E-wallet' : '📲 E-wallet'}
+              <span className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">
+                {language === 'JP' ? '💵 現金・代金引換 (COD)' : language === 'EN' ? '💵 Cash / COD' : '💵 Tunai (Toko & COD)'}
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-[#FF0033] text-white font-bold">
-                ⚡ PayPay
+              <span className="px-2.5 py-1 rounded-lg bg-stone-900 text-white font-bold">
+                🇮🇩 QRIS Indonesia
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold">
-                {language === 'JP' ? '🤝 代金引換 (着払い)' : language === 'EN' ? '🤝 Cash on Delivery' : '🤝 COD (Bayar di Tempat)'}
+              <span className="px-2.5 py-1 rounded-lg bg-[#c41230] text-white font-bold">
+                🇯🇵 QRIS Japan (JPQR)
               </span>
             </div>
             <p className="text-[11px] text-stone-400 leading-relaxed">
               {language === 'JP'
-                ? 'インドネシアのルピア銀行口座振込、または日本円決済（PayPay、ゆうちょ銀行、コンビニ払い、現金）がご利用いただけます。'
+                ? 'インドネシアのルピア銀行口座振込・QRIS、または日本国内決済（ゆうちょ銀行振込、JPQR、店頭現金・COD）がご利用いただけます。'
                 : language === 'EN'
-                ? 'Pay with Indonesian Rupiah (Indonesian bank accounts) or Japanese Yen (PayPay, Yucho Bank, Konbini, Cash).'
-                : 'Dapat bayar dengan Rupiah (rekening bank Indonesia) atau Yen Jepang (PayPay, Yucho Bank, Konbini, Cash).'}
+                ? 'Pay via Indonesian bank transfer / QRIS, or Japanese payment methods (Yucho Bank, JPQR, cash at shop & COD).'
+                : 'Dapat bayar via Transfer Bank (IDR/Yen), Tunai (di toko & COD), QRIS Indonesia, dan QRIS Japan (JPQR).'}
             </p>
           </div>
 

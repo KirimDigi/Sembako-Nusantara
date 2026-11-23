@@ -311,105 +311,71 @@ export const ProductCatalogSection: React.FC<ProductCatalogSectionProps> = ({
                   : 'METODE PEMBAYARAN YANG TERSEDIA'}
               </h4>
 
-              {/* Row 1: VISA, Mastercard, JCB, American Express */}
-              <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                {/* VISA */}
+              {/* 4 Metode Resmi: Transfer, Tunai, Qris, Qris Japan */}
+              <div className="grid grid-cols-2 gap-2 pt-0.5">
+                {/* 1. Transfer */}
                 <div
-                  className="h-7 px-2.5 rounded-md border border-stone-200 bg-white flex items-center justify-center shadow-2xs"
-                  title="VISA"
+                  className="p-2.5 rounded-xl border border-blue-200 bg-blue-50/50 flex flex-col items-center justify-center text-center shadow-2xs hover:bg-blue-50 transition-colors"
+                  title="Transfer Bank (IDR & Yen JPY)"
                 >
-                  <span className="font-black italic text-[#1A1F71] text-sm tracking-tight leading-none">
-                    VISA
+                  <span className="material-symbols-outlined text-blue-700 text-lg leading-none mb-1">
+                    account_balance
+                  </span>
+                  <span className="font-black text-blue-900 text-xs tracking-tight leading-none">
+                    Transfer
+                  </span>
+                  <span className="text-[9px] font-semibold text-blue-600 mt-0.5">
+                    IDR / Yen
                   </span>
                 </div>
 
-                {/* Mastercard */}
+                {/* 2. Tunai */}
                 <div
-                  className="h-7 px-2 rounded-md border border-stone-200 bg-white flex items-center justify-center shadow-2xs"
-                  title="Mastercard"
+                  className="p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/50 flex flex-col items-center justify-center text-center shadow-2xs hover:bg-emerald-50 transition-colors"
+                  title="Bayar Tunai / Cash (Toko & COD)"
                 >
-                  <span className="relative flex items-center w-7 h-4">
-                    <span className="w-4 h-4 rounded-full bg-[#EB001B] inline-block" />
-                    <span className="w-4 h-4 rounded-full bg-[#F79E1B]/90 -ml-1.5 inline-block" />
+                  <span className="material-symbols-outlined text-emerald-700 text-lg leading-none mb-1">
+                    payments
+                  </span>
+                  <span className="font-black text-emerald-900 text-xs tracking-tight leading-none">
+                    Tunai
+                  </span>
+                  <span className="text-[9px] font-semibold text-emerald-600 mt-0.5">
+                    Cash / COD
                   </span>
                 </div>
 
-                {/* JCB */}
+                {/* 3. QRIS Indonesia */}
                 <div
-                  className="h-7 px-2 rounded-md border border-stone-200 bg-white flex items-center justify-center gap-0.5 shadow-2xs"
-                  title="JCB"
+                  className="p-2.5 rounded-xl border border-stone-200 bg-stone-50/70 flex flex-col items-center justify-center text-center shadow-2xs hover:bg-stone-100 transition-colors"
+                  title="QRIS (Bank & E-Wallet Indonesia)"
                 >
-                  <span className="w-2.5 h-4 rounded-xs bg-[#0066B2] text-white text-[8px] font-black flex items-center justify-center leading-none">
-                    J
+                  <span className="material-symbols-outlined text-stone-800 text-lg leading-none mb-1">
+                    qr_code_2
                   </span>
-                  <span className="w-2.5 h-4 rounded-xs bg-[#E4002B] text-white text-[8px] font-black flex items-center justify-center leading-none">
-                    C
+                  <span className="font-black text-stone-900 text-xs tracking-tight leading-none">
+                    Qris
                   </span>
-                  <span className="w-2.5 h-4 rounded-xs bg-[#00A94F] text-white text-[8px] font-black flex items-center justify-center leading-none">
-                    B
+                  <span className="text-[9px] font-semibold text-stone-500 mt-0.5">
+                    Indonesia
                   </span>
                 </div>
 
-                {/* American Express */}
+                {/* 4. QRIS Japan / JPQR */}
                 <div
-                  className="h-7 px-2 rounded-md bg-[#016FD0] text-white flex flex-col items-center justify-center leading-[0.85] shadow-2xs"
-                  title="American Express"
+                  className="p-2.5 rounded-xl border border-rose-200 bg-rose-50/50 flex flex-col items-center justify-center text-center shadow-2xs hover:bg-rose-50 transition-colors"
+                  title="Qris Japan (JPQR Stand Standard Japan)"
                 >
-                  <span className="text-[7px] font-black tracking-tighter uppercase">AMERICAN</span>
-                  <span className="text-[7px] font-black tracking-tighter uppercase">EXPRESS</span>
-                </div>
-              </div>
-
-              {/* Row 2: PayPay, LINE Pay, Konbini Payment */}
-              <div className="flex flex-wrap items-center gap-2">
-                {/* PayPay */}
-                <div
-                  className="h-7 px-2 rounded-md border border-stone-200 bg-white flex items-center gap-1 shadow-2xs"
-                  title="PayPay"
-                >
-                  <span className="w-4 h-4 rounded-xs bg-[#FF0033] text-white font-black text-[10px] italic flex items-center justify-center leading-none">
-                    P
+                  <span className="material-symbols-outlined text-[#c41230] text-lg leading-none mb-1">
+                    qr_code_scanner
                   </span>
-                  <span className="font-extrabold text-stone-900 text-[11px] tracking-tight leading-none">
-                    PayPay
+                  <span className="font-black text-[#c41230] text-xs tracking-tight leading-none">
+                    Qris Japan
+                  </span>
+                  <span className="text-[9px] font-semibold text-rose-600 mt-0.5">
+                    JPQR 日本
                   </span>
                 </div>
-
-                {/* LINE Pay */}
-                <div
-                  className="h-7 px-2 rounded-md border border-stone-200 bg-white flex items-center gap-1 shadow-2xs"
-                  title="LINE Pay"
-                >
-                  <span className="font-black text-stone-900 text-[10px] tracking-tight leading-none">
-                    LINE
-                  </span>
-                  <span className="px-1 py-0.5 rounded-xs bg-[#06C755] text-white font-extrabold text-[9px] leading-none">
-                    Pay
-                  </span>
-                </div>
-
-                {/* Konbini Payment */}
-                <div
-                  className="h-7 px-2 rounded-md border border-stone-200 bg-stone-50 flex items-center justify-center shadow-2xs"
-                  title="Konbini Payment (Seven-Eleven, Lawson, FamilyMart)"
-                >
-                  <span className="font-extrabold text-stone-800 text-[10px] tracking-tight leading-none">
-                    Konbini Payment
-                  </span>
-                </div>
-              </div>
-
-              {/* Row 3: QRIS / JPQR, Transfer Bank IDR/Yen, Cash / COD */}
-              <div className="pt-2 border-t border-stone-100 flex flex-wrap items-center gap-1.5">
-                <span className="px-2 py-0.5 bg-[#c41230] text-white font-black rounded text-[10px] tracking-wide">
-                  QRIS / JPQR
-                </span>
-                <span className="px-2 py-0.5 bg-blue-600 text-white font-bold rounded text-[10px]">
-                  Transfer IDR / Yen
-                </span>
-                <span className="px-2 py-0.5 bg-emerald-600 text-white font-bold rounded text-[10px]">
-                  Cash / COD
-                </span>
               </div>
             </div>
           </aside>

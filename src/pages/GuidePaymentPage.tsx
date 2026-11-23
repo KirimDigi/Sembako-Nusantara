@@ -4,7 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 
 export const GuidePaymentPage: React.FC = () => {
   const { language } = useLanguage();
-  const [activeTab, setActiveTab] = useState<'all' | 'transfer' | 'jpqr' | 'paypay' | 'cash_cod' | 'card_ewallet' | 'delivery' | 'policy'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'transfer' | 'cash_cod' | 'qris' | 'jpqr' | 'delivery' | 'policy'>('all');
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-10">
@@ -22,10 +22,10 @@ export const GuidePaymentPage: React.FC = () => {
         </h1>
         <p className="text-xs sm:text-sm text-stone-500 max-w-2xl mx-auto leading-relaxed">
           {language === 'JP'
-            ? '現金、IDR/円銀行振込、QRIS、JPQR、PayPay、クレジットカード、デビット、着払い(COD)、クール宅急便・近隣3駅デリバリーまで、すべての決済・配送に対応しております。'
+            ? '現金、銀行振込 (IDR/日本円)、インドネシアQRIS、および日本JPQRに対応。安心・透明な取引をご提供いたします。'
             : language === 'EN'
-            ? 'All payment conveniences at Sembako Nusantara Japan: Cash, Bank Transfer (IDR/Yen), QRIS, JPQR, PayPay, Credit Cards, COD, and express nationwide delivery.'
-            : 'Semua kemudahan bertransaksi di Sembako Nusantara Jepang: Cash, Transfer IDR/Yen, QRIS, Debit/CC, E-wallet, PayPay, COD, hingga Delivery Service 3 stasiun & Ekspedisi.'}
+            ? 'Accepted payment methods: Cash, Bank Transfer (IDR/JPY), QRIS Indonesia, and JPQR Japan.'
+            : '4 Metode Pembayaran Resmi Sembako Nusantara Jepang: Transfer Bank (IDR & Yen), Tunai (Cash & COD), QRIS Indonesia, dan QRIS Japan (JPQR).'}
         </p>
       </div>
 
@@ -57,30 +57,6 @@ export const GuidePaymentPage: React.FC = () => {
 
         <button
           type="button"
-          onClick={() => setActiveTab('jpqr')}
-          className={`px-4 py-2 rounded-full font-bold text-xs whitespace-nowrap transition-all ${
-            activeTab === 'jpqr'
-              ? 'bg-[#c41230] text-white shadow-md'
-              : 'bg-white text-stone-700 border border-[#EBE5DF] hover:bg-stone-50'
-          }`}
-        >
-          {language === 'JP' ? '📱 QRIS ＆ JPQR' : language === 'EN' ? '📱 QRIS & JPQR' : '📱 QRIS & JPQR'}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('paypay')}
-          className={`px-4 py-2 rounded-full font-bold text-xs whitespace-nowrap transition-all ${
-            activeTab === 'paypay'
-              ? 'bg-[#FF0033] text-white shadow-md'
-              : 'bg-white text-stone-700 border border-[#EBE5DF] hover:bg-stone-50'
-          }`}
-        >
-          ⚡ PayPay
-        </button>
-
-        <button
-          type="button"
           onClick={() => setActiveTab('cash_cod')}
           className={`px-4 py-2 rounded-full font-bold text-xs whitespace-nowrap transition-all ${
             activeTab === 'cash_cod'
@@ -93,14 +69,26 @@ export const GuidePaymentPage: React.FC = () => {
 
         <button
           type="button"
-          onClick={() => setActiveTab('card_ewallet')}
+          onClick={() => setActiveTab('qris')}
           className={`px-4 py-2 rounded-full font-bold text-xs whitespace-nowrap transition-all ${
-            activeTab === 'card_ewallet'
-              ? 'bg-purple-600 text-white shadow-md'
+            activeTab === 'qris'
+              ? 'bg-stone-800 text-white shadow-md'
               : 'bg-white text-stone-700 border border-[#EBE5DF] hover:bg-stone-50'
           }`}
         >
-          {language === 'JP' ? '💳 クレジットカード・電子マネー' : language === 'EN' ? '💳 Cards & E-Wallet' : '💳 Debit, CC & E-Wallet'}
+          🇮🇩 QRIS Indonesia
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('jpqr')}
+          className={`px-4 py-2 rounded-full font-bold text-xs whitespace-nowrap transition-all ${
+            activeTab === 'jpqr'
+              ? 'bg-[#c41230] text-white shadow-md'
+              : 'bg-white text-stone-700 border border-[#EBE5DF] hover:bg-stone-50'
+          }`}
+        >
+          🇯🇵 QRIS Japan (JPQR)
         </button>
 
         <button
@@ -208,8 +196,40 @@ export const GuidePaymentPage: React.FC = () => {
           </div>
         )}
 
-        {/* 2. QRIS, JPQR & PayPay */}
-        {(activeTab === 'all' || activeTab === 'jpqr' || activeTab === 'paypay') && (
+        {/* 2. QRIS Indonesia */}
+        {(activeTab === 'all' || activeTab === 'qris') && (
+          <div className="bg-white rounded-3xl border border-[#EBE5DF] p-6 sm:p-8 shadow-sm space-y-6">
+            <div className="flex items-center gap-3 border-b border-stone-100 pb-4">
+              <div className="w-10 h-10 rounded-xl bg-stone-100 text-stone-900 flex items-center justify-center font-bold">
+                <span className="material-symbols-outlined text-2xl">qr_code_2</span>
+              </div>
+              <div>
+                <h3 className="font-heading font-bold text-lg text-stone-900">
+                  {language === 'JP' ? '🇮🇩 インドネシアQRIS決済 (QRIS Indonesia)' : language === 'EN' ? '🇮🇩 QRIS Indonesia Payment' : '🇮🇩 Pembayaran QRIS Indonesia (Scan QR Nasional)'}
+                </h3>
+                <p className="text-xs text-stone-500">
+                  {language === 'JP'
+                    ? 'インドネシアの全銀行および主要電子マネーアプリからの即時スキャン決済に対応。'
+                    : language === 'EN'
+                    ? 'Instant scan payment directly from Indonesian mobile banking and e-wallets.'
+                    : 'Pindai barcode QRIS resmi dengan m-Banking BCA, Mandiri, BRI, BNI maupun E-Wallet GoPay, OVO, ShopeePay, DANA.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
+              <ol className="text-xs text-stone-600 space-y-2 list-decimal list-inside leading-relaxed">
+                <li>{language === 'JP' ? 'インドネシアのモバイルバンキング (BCA, Livin, BRImo) または電子ウォレットを開きます。' : 'Buka aplikasi m-Banking Indonesia (BCA, Livin Mandiri, BRImo) atau E-Wallet pilihan Anda.'}</li>
+                <li>{language === 'JP' ? '画面に表示される QRIS バーコードを読み取ります。' : 'Pindai Barcode QRIS yang tertera di invoice checkout pesanan.'}</li>
+                <li>{language === 'JP' ? '店舗名「SEMBAKO NUSANTARA JEPANG」を確認し、決済を完了します。' : 'Pastikan nama penerima SEMBAKO NUSANTARA JEPANG dan masukkan nominal pas.'}</li>
+                <li>{language === 'JP' ? '決済完了後、注文が即時処理されます！' : 'Selesaikan pembayaran dan pesanan Anda langsung diproses otomatis!'}</li>
+              </ol>
+            </div>
+          </div>
+        )}
+
+        {/* 3. QRIS Japan (JPQR 日本) */}
+        {(activeTab === 'all' || activeTab === 'jpqr') && (
           <div className="bg-white rounded-3xl border border-[#EBE5DF] p-6 sm:p-8 shadow-sm space-y-6">
             <div className="flex items-center gap-3 border-b border-stone-100 pb-4">
               <div className="w-10 h-10 rounded-xl bg-red-50 text-[#c41230] flex items-center justify-center font-bold">
@@ -217,90 +237,25 @@ export const GuidePaymentPage: React.FC = () => {
               </div>
               <div>
                 <h3 className="font-heading font-bold text-lg text-stone-900">
-                  {language === 'JP' ? 'QRIS ＆ PayPay 決済 (QRスキャン)' : language === 'EN' ? 'QRIS & PayPay Payments (Instant Scan)' : 'Pembayaran QRIS & PayPay (Scan QR Instan)'}
+                  {language === 'JP' ? '🇯🇵 QRIS Japan (JPQR 日本標準QR)' : language === 'EN' ? '🇯🇵 QRIS Japan (JPQR Payment)' : '🇯🇵 QRIS Japan (JPQR Standar Jepang)'}
                 </h3>
                 <p className="text-xs text-stone-500">
                   {language === 'JP'
-                    ? 'スマートフォンのカメラでQRコードを読み取るだけで瞬時に決済完了。'
+                    ? '日本国内統一QRコード標準JPQRによるキャッシュレス決済。'
                     : language === 'EN'
-                    ? 'Scan a single QR code directly from your smartphone without manual account typing.'
-                    : 'Scan 1 barcode langsung dari ponsel Anda tanpa perlu input manual nomor rekening.'}
+                    ? 'Unified Japanese standard QR code payment (JPQR).'
+                    : 'Standar pembayaran barcode terpadu Jepang (JPQR) untuk transaksi cashless praktis dan cepat.'}
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
-                <div className="flex items-center gap-2 text-stone-900 font-bold text-sm">
-                  <span className="px-2 py-0.5 bg-[#c41230] text-white rounded text-[10px] font-black">QRIS</span>
-                  <span className="px-2 py-0.5 bg-red-100 text-[#c41230] rounded text-[10px] font-bold">JPQR</span>
-                  <span>{language === 'JP' ? '国境レス決済 QRIS / JPQR' : 'QRIS & JPQR Cross-Border'}</span>
-                </div>
-                <ol className="text-xs text-stone-600 space-y-2 list-decimal list-inside leading-relaxed">
-                  <li>{language === 'JP' ? 'インドネシアのモバイルバンキング (BCA, Livin, BRImo) を開きます。' : 'Buka aplikasi m-Banking Indonesia (BCA, Livin Mandiri, BRImo).'}</li>
-                  <li>{language === 'JP' ? '画面に表示される QRIS / JPQR を読み取ります。' : 'Pindai Barcode QRIS / JPQR yang tertera di invoice checkout.'}</li>
-                  <li>{language === 'JP' ? '店舗名「SEMBAKO NUSANTARA JEPANG」を確認します。' : 'Konfirmasi nama merchant SEMBAKO NUSANTARA JEPANG.'}</li>
-                  <li>{language === 'JP' ? 'お支払いを完了すると、注文が即時処理されます！' : 'Selesaikan pembayaran dan pesanan Anda langsung diproses kilat!'}</li>
-                </ol>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
-                <div className="flex items-center gap-2 text-stone-900 font-bold text-sm">
-                  <span className="px-2 py-0.5 bg-[#FF0033] text-white rounded text-[10px] font-bold">PayPay</span>
-                  <span>{language === 'JP' ? 'PayPay決済 (アプリ＆QR)' : 'PayPay (Aplikasi & Barcode)'}</span>
-                </div>
-                <ol className="text-xs text-stone-600 space-y-2 list-decimal list-inside leading-relaxed">
-                  <li>{language === 'JP' ? 'ご注文時にPayPay支払いを選択します。' : 'Pilih opsi PayPay saat checkout pesanan.'}</li>
-                  <li>{language === 'JP' ? '店舗のPayPay QRコードを読み取るかPayPay IDへ送金します。' : 'Scan QR code PayPay toko atau transfer ke ID PayPay resmi toko.'}</li>
-                  <li>{language === 'JP' ? '請求金額（日本円）を入力して決済します。' : 'Masukkan nominal tagihan dalam Yen (JPY).'}</li>
-                  <li>{language === 'JP' ? '支払い完了画面を送信または共有して確認完了。' : 'Tunjukkan bukti screenshot sukses bayar ke CS atau upload di sistem.'}</li>
-                </ol>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* 3. Debit/CC & E-wallet */}
-        {(activeTab === 'all' || activeTab === 'card_ewallet') && (
-          <div className="bg-white rounded-3xl border border-[#EBE5DF] p-6 sm:p-8 shadow-sm space-y-6">
-            <div className="flex items-center gap-3 border-b border-stone-100 pb-4">
-              <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center font-bold">
-                <span className="material-symbols-outlined text-2xl">credit_card</span>
-              </div>
-              <div>
-                <h3 className="font-heading font-bold text-lg text-stone-900">
-                  {language === 'JP' ? 'クレジットカード ＆ 各種電子マネー' : language === 'EN' ? 'Credit / Debit Cards & E-Wallets' : 'Kartu Debit / Kartu Kredit & E-Wallet'}
-                </h3>
-                <p className="text-xs text-stone-500">
-                  {language === 'JP' ? '国際主要クレジットカードブランドおよび各種電子マネーに対応。' : 'Mendukung kartu internasional dan dompet digital terpopuler.'}
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
-                <h4 className="font-bold text-sm text-stone-900 flex items-center gap-2">
-                  <span className="material-symbols-outlined text-purple-600">credit_card</span>
-                  <span>{language === 'JP' ? 'クレジットカード (Visa / JCB / Master)' : 'Debit & Credit Card (Kartu Debit / Kredit)'}</span>
-                </h4>
-                <p className="text-xs text-stone-600 leading-relaxed">
-                  {language === 'JP'
-                    ? 'Visa、MasterCard、JCB、American Express に対応。国際セキュリティ規格 3Dセキュアによる安全な決済です。'
-                    : 'Menerima Visa, MasterCard, JCB, American Express dengan standar keamanan 3D Secure internasional.'}
-                </p>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
-                <h4 className="font-bold text-sm text-stone-900 flex items-center gap-2">
-                  <span className="material-symbols-outlined text-purple-600">smartphone</span>
-                  <span>{language === 'JP' ? '電子ウォレット (LINE Pay / GoPay)' : 'E-Wallet Terpadu'}</span>
-                </h4>
-                <p className="text-xs text-stone-600 leading-relaxed">
-                  {language === 'JP'
-                    ? 'LINE Pay、GoPay、OVO、DANA、ShopeePay などに対応。在日インドネシア人コミュニティにも大変便利です。'
-                    : 'Mendukung GoPay, OVO, ShopeePay, DANA, LINE Pay.'}
-                </p>
-              </div>
+            <div className="p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
+              <ol className="text-xs text-stone-600 space-y-2 list-decimal list-inside leading-relaxed">
+                <li>{language === 'JP' ? 'ご注文時に「QRIS Japan (JPQR)」を選択します。' : 'Pilih opsi "QRIS Japan (JPQR)" saat checkout pesanan.'}</li>
+                <li>{language === 'JP' ? '店舗のJPQR統一バーコードを読み取ります。' : 'Pindai barcode JPQR resmi yang muncul di layar pembayaran.'}</li>
+                <li>{language === 'JP' ? '請求金額（日本円 JPY）を確認して決済を確定します。' : 'Konfirmasi total tagihan dalam Yen (JPY) dan selesaikan transaksi.'}</li>
+                <li>{language === 'JP' ? '領収証が自動発行され、配送準備へと進みます。' : 'Invoice terbayar dan pesanan siap dikemas oleh tim gudang.'}</li>
+              </ol>
             </div>
           </div>
         )}

@@ -317,23 +317,19 @@ export const POSCustomerDisplayPage: React.FC = () => {
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <div className="px-4 py-2 rounded-2xl bg-stone-900 border border-stone-800 text-stone-200 text-xs font-bold flex items-center gap-2">
                     <span className="text-base">💵</span>
-                    <span>Tunai (Yen / Rupiah)</span>
+                    <span>Tunai (Cash / Yen / IDR)</span>
                   </div>
                   <div className="px-4 py-2 rounded-2xl bg-stone-900 border border-stone-800 text-stone-200 text-xs font-bold flex items-center gap-2">
-                    <span className="text-base">📱</span>
-                    <span>JPQR / QRIS Indonesia</span>
+                    <span className="text-base">🏦</span>
+                    <span>Transfer Bank (IDR / Yen)</span>
                   </div>
                   <div className="px-4 py-2 rounded-2xl bg-stone-900 border border-stone-800 text-stone-200 text-xs font-bold flex items-center gap-2">
-                    <span className="text-base">🔴</span>
-                    <span>PayPay QR</span>
+                    <span className="text-base">🇮🇩</span>
+                    <span>QRIS Indonesia</span>
                   </div>
                   <div className="px-4 py-2 rounded-2xl bg-stone-900 border border-stone-800 text-stone-200 text-xs font-bold flex items-center gap-2">
-                    <span className="text-base">💳</span>
-                    <span>Kartu Kredit & Debit</span>
-                  </div>
-                  <div className="px-4 py-2 rounded-2xl bg-stone-900 border border-stone-800 text-stone-200 text-xs font-bold flex items-center gap-2">
-                    <span className="text-base">🚃</span>
-                    <span>IC Card (Suica / Pasmo)</span>
+                    <span className="text-base">🇯🇵</span>
+                    <span>QRIS Japan (JPQR 日本)</span>
                   </div>
                 </div>
               </div>
@@ -549,37 +545,18 @@ export const POSCustomerDisplayPage: React.FC = () => {
                       </div>
                     )}
 
-                    {/* Method 3: PayPay */}
-                    {displayState.paymentMethod === 'PayPay' && (
-                      <div className="text-center space-y-2 py-1">
-                        <div className="w-32 h-32 mx-auto bg-white p-2 rounded-xl flex items-center justify-center shadow-md">
-                          <img
-                            src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://paypay.ne.jp/sembako-nusantara-tokyo"
-                            alt="PayPay QR"
-                            className="w-full h-full object-contain"
-                          />
-                        </div>
-                        <p className="text-[11px] text-red-400 font-bold">
-                          PayPay バーコードを読み取ってください
-                        </p>
-                        <p className="text-[10px] text-stone-400">
-                          Scan barcode PayPay untuk menyelesaikan pembayaran
-                        </p>
-                      </div>
-                    )}
-
-                    {/* Method 4: Card / IC Card */}
-                    {(displayState.paymentMethod === 'Credit Card' ||
-                      displayState.paymentMethod === 'IC Card') && (
-                      <div className="text-center py-3 space-y-2">
-                        <span className="material-symbols-outlined text-4xl text-amber-400 animate-pulse">
-                          contactless
-                        </span>
+                    {/* Method 3: Transfer Bank */}
+                    {displayState.paymentMethod === 'Transfer' && (
+                      <div className="text-center space-y-2 py-2 bg-stone-900/60 p-4 rounded-2xl border border-stone-800">
+                        <span className="material-symbols-outlined text-3xl text-blue-400">account_balance</span>
                         <p className="text-xs font-bold text-stone-200">
-                          Silakan tempelkan kartu pada mesin EDC kasir
+                          Transfer Bank (Yucho Bank & BCA)
                         </p>
-                        <p className="text-[10px] text-stone-400">
-                          タッチ決済 / ICカードを端末にかざしてください
+                        <p className="text-[11px] text-stone-400 font-mono">
+                          Yen: 10190-87654321 • IDR: 8830-1928-33
+                        </p>
+                        <p className="text-[10px] text-stone-500">
+                          Tunjukkan bukti transfer kepada kasir
                         </p>
                       </div>
                     )}

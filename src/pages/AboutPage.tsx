@@ -526,10 +526,10 @@ export const AboutPage: React.FC = () => {
             </h3>
             <p className="text-stone-600 text-xs sm:text-sm leading-relaxed">
               {language === 'JP'
-                ? 'JPQR、PayPay、クレジットカード、ゆうちょ銀行振込、代金引換（COD）に対応。'
+                ? '銀行振込 (IDR/日本円)、現金決済 (店頭・COD)、インドネシアQRIS、および日本JPQRに対応。'
                 : language === 'EN'
-                ? 'Supporting JPQR / QRIS, PayPay, Credit Cards, Yucho Bank Transfer, and COD.'
-                : 'Mendukung pembayaran JPQR, PayPay, Kartu Kredit, Bank Yucho, hingga COD.'}
+                ? 'Supporting Bank Transfer (IDR/JPY), Cash (Shop & COD), QRIS Indonesia, and JPQR Japan.'
+                : 'Mendukung pembayaran Transfer Bank (IDR & Yen), Tunai (Toko & COD), QRIS Indonesia, dan QRIS Japan (JPQR).'}
             </p>
           </div>
         </div>

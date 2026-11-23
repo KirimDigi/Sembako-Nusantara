@@ -169,15 +169,15 @@ function createCompleteProduct(d: any): Product {
 // Ensures builds, updates, and deploys NEVER reset user stock, prices, HPP, or transactions
 function loadAndMergeProducts(): Product[] {
   try {
-    const saved = localStorage.getItem('sn_products_v8') || localStorage.getItem('sn_products_v7');
+    const saved = localStorage.getItem('sn_products_v9') || localStorage.getItem('sn_products_v8') || localStorage.getItem('sn_products_v7');
     if (!saved) {
-      localStorage.setItem('sn_products_v8', JSON.stringify(PRODUCTS_DATA));
+      localStorage.setItem('sn_products_v9', JSON.stringify(PRODUCTS_DATA));
       return PRODUCTS_DATA;
     }
 
     const parsed: Product[] = JSON.parse(saved);
     if (!Array.isArray(parsed) || parsed.length === 0) {
-      localStorage.setItem('sn_products_v8', JSON.stringify(PRODUCTS_DATA));
+      localStorage.setItem('sn_products_v9', JSON.stringify(PRODUCTS_DATA));
       return PRODUCTS_DATA;
     }
 
@@ -188,12 +188,16 @@ function loadAndMergeProducts(): Product[] {
       if (item.id) savedMap.set(String(item.id), item);
     });
 
-    // Merge PRODUCTS_DATA with saved edits (strictly preserving user-edited stock, prices, HPP, bulkPrices)
+    // Merge PRODUCTS_DATA with saved edits (strictly preserving real user-edited stock, prices, HPP, bulkPrices; resetting old dummy stock of 50 to 0)
     const mergedList: Product[] = PRODUCTS_DATA.map((codeItem) => {
       const existing = (codeItem.sku && savedMap.get(codeItem.sku)) || savedMap.get(String(codeItem.id));
       if (!existing) {
         return codeItem;
       }
+
+      const existingStock = typeof existing.stock === 'number' ? existing.stock : 0;
+      // Reset any legacy dummy default stock of 50 to 0
+      const realStock = existingStock === 50 ? 0 : existingStock;
 
       // Preserve user modifications while updating any new code translations or attributes
       return {
@@ -202,7 +206,7 @@ function loadAndMergeProducts(): Product[] {
         nameJp: existing.nameJp || codeItem.nameJp,
         nameEn: existing.nameEn || codeItem.nameEn,
         category: existing.category || codeItem.category,
-        stock: typeof existing.stock === 'number' ? existing.stock : codeItem.stock,
+        stock: realStock,
         costPrice: typeof existing.costPrice === 'number' ? existing.costPrice : codeItem.costPrice,
         price: typeof existing.price === 'number' ? existing.price : codeItem.price,
         originalPrice: existing.originalPrice !== undefined ? existing.originalPrice : codeItem.originalPrice,
@@ -230,13 +234,14 @@ function loadAndMergeProducts(): Product[] {
           : savedItem.name;
         mergedList.push({
           ...savedItem,
-          name: customName
+          name: customName,
+          stock: savedItem.stock === 50 ? 0 : (typeof savedItem.stock === 'number' ? savedItem.stock : 0)
         });
       }
     });
 
     try {
-      localStorage.setItem('sn_products_v8', JSON.stringify(mergedList));
+      localStorage.setItem('sn_products_v9', JSON.stringify(mergedList));
     } catch (e) {}
 
     return mergedList;
@@ -321,7 +326,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   useEffect(() => {
     try {
-      localStorage.setItem('sn_products_v8', JSON.stringify(products));
+      localStorage.setItem('sn_products_v9', JSON.stringify(products));
     } catch (e) {}
   }, [products]);
 
@@ -472,7 +477,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             });
 
             try {
-              localStorage.setItem('sn_products_v8', JSON.stringify(updatedList));
+              localStorage.setItem('sn_products_v9', JSON.stringify(updatedList));
             } catch (e) {}
 
             return updatedList;
@@ -861,7 +866,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 return p;
               });
               try {
-                localStorage.setItem('sn_products_v8', JSON.stringify(updatedList));
+                localStorage.setItem('sn_products_v9', JSON.stringify(updatedList));
               } catch (e) {}
               return updatedList;
             });
@@ -873,7 +878,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               const newProd: Product = createCompleteProduct(inserted);
               const updatedList = [newProd, ...prev];
               try {
-                localStorage.setItem('sn_products_v8', JSON.stringify(updatedList));
+                localStorage.setItem('sn_products_v9', JSON.stringify(updatedList));
               } catch (e) {}
               return updatedList;
             });
@@ -883,7 +888,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               setProducts((prev) => {
                 const updatedList = prev.filter((p) => p.id !== deleted.id && p.sku !== deleted.id);
                 try {
-                  localStorage.setItem('sn_products_v8', JSON.stringify(updatedList));
+                  localStorage.setItem('sn_products_v9', JSON.stringify(updatedList));
                 } catch (e) {}
                 return updatedList;
               });
@@ -1812,7 +1817,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
       // Synchronize immediately to persistent LocalStorage
       try {
-        localStorage.setItem('sn_products_v8', JSON.stringify(updatedList));
+        localStorage.setItem('sn_products_v9', JSON.stringify(updatedList));
         sessionStorage.setItem('sn_cloud_products_sync_ts', String(Date.now()));
       } catch (err) {}
 

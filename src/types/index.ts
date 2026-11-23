@@ -124,7 +124,7 @@ export interface POSTransaction {
   taxAmount: number; // 10% or 8%
   discountAmount: number;
   totalAmount: number;
-  paymentMethod: 'Cash' | 'Credit Card' | 'PayPay' | 'JPQR / QRIS' | 'LINE Pay' | 'IC Card';
+  paymentMethod: 'Cash' | 'Transfer' | 'QRIS' | 'JPQR / QRIS Japan' | 'Credit Card' | 'PayPay' | 'JPQR / QRIS' | 'LINE Pay' | 'IC Card';
   amountPaid: number;
   changeAmount: number;
   customerName?: string;
@@ -416,8 +416,8 @@ export interface DirectPurchaseEntry {
   warehouseName?: string;
   totalAmount: number;
   status: 'Diterima' | 'Draft';
-  paymentStatus?: 'LUNAS' | 'TEMPO' | 'BELUM_BAYAR';
-  paymentMethod?: 'TRANSFER_BANK' | 'CASH' | 'TEMPO';
+  paymentStatus?: 'LUNAS' | 'TEMPO' | 'BELUM_BAYAR' | 'KONSINYASI';
+  paymentMethod?: 'TRANSFER_BANK' | 'CASH' | 'TEMPO' | 'KONSINYASI';
   bankAccountId?: string;
   bankAccountName?: string;
   dueDate?: string;

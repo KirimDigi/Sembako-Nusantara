@@ -64,8 +64,8 @@ export const PurchasingPage: React.FC = () => {
 
   // Bank Accounts & Payment Methods Integration
   const [bankAccounts, setBankAccounts] = useState<BankAccountItem[]>(() => getStoredBankAccounts());
-  const [dpPaymentStatus, setDpPaymentStatus] = useState<'LUNAS' | 'TEMPO' | 'BELUM_BAYAR'>('LUNAS');
-  const [dpPaymentMethod, setDpPaymentMethod] = useState<'TRANSFER_BANK' | 'CASH' | 'TEMPO'>('CASH');
+  const [dpPaymentStatus, setDpPaymentStatus] = useState<'LUNAS' | 'TEMPO' | 'BELUM_BAYAR' | 'KONSINYASI'>('LUNAS');
+  const [dpPaymentMethod, setDpPaymentMethod] = useState<'TRANSFER_BANK' | 'CASH' | 'TEMPO' | 'KONSINYASI'>('CASH');
   const [dpBankAccountId, setDpBankAccountId] = useState<string>(() => {
     const list = getStoredBankAccounts();
     return list[0]?.id || '';
@@ -306,12 +306,14 @@ export const PurchasingPage: React.FC = () => {
     const totalAmount = formattedItems.reduce((s, it) => s + it.subtotal, 0);
 
     const selectedBank = bankAccounts.find((b) => b.id === dpBankAccountId);
-    const paymentMethodFinal = dpPaymentStatus === 'TEMPO' ? 'TEMPO' : dpPaymentMethod;
+    const paymentMethodFinal = dpPaymentStatus === 'TEMPO' ? 'TEMPO' : dpPaymentStatus === 'KONSINYASI' ? 'KONSINYASI' : dpPaymentMethod;
     const bankAccountNameFinal =
       dpPaymentStatus === 'LUNAS' && dpPaymentMethod === 'TRANSFER_BANK'
         ? `${selectedBank?.bankName || 'Bank Toko'} • Rek: ${selectedBank?.accountNumber || '-'}`
         : dpPaymentStatus === 'LUNAS' && dpPaymentMethod === 'CASH'
         ? 'Kas Tunai Toko / Cash on Hand'
+        : dpPaymentStatus === 'KONSINYASI'
+        ? 'Konsinyasi (Titip Jual Supplier)'
         : undefined;
 
     addDirectPurchase({
@@ -350,7 +352,13 @@ export const PurchasingPage: React.FC = () => {
     setDpInvoiceNumber(`INV/SN/${new Date().toISOString().slice(2, 7).replace('-', '')}-${Math.floor(100 + Math.random() * 900)}`);
     setSaveSuccessMsg(
       dpStatus === 'Diterima'
-        ? `Pembelian Faktur #${dpInvoiceNumber} berhasil disimpan! Pembayaran: ${dpPaymentStatus === 'LUNAS' ? 'LUNAS via ' + (bankAccountNameFinal || 'Bank') : 'TEMPO (Hutang Dagang)'}. Stok sebanyak ${totalDpQty} unit otomatis masuk ke sistem.`
+        ? `Pembelian Faktur #${dpInvoiceNumber} berhasil disimpan! Pembayaran: ${
+            dpPaymentStatus === 'LUNAS'
+              ? 'LUNAS via ' + (bankAccountNameFinal || 'Bank')
+              : dpPaymentStatus === 'KONSINYASI'
+              ? 'KONSINYASI (Titip Jual)'
+              : 'TEMPO (Hutang Dagang)'
+          }. Stok sebanyak ${totalDpQty} unit otomatis masuk ke sistem.`
         : `Faktur #${dpInvoiceNumber} disimpan sebagai Draft.`
     );
     setTimeout(() => setSaveSuccessMsg(null), 8000);
@@ -759,6 +767,27 @@ export const PurchasingPage: React.FC = () => {
                             >
                               <span className="material-symbols-outlined text-xs">account_balance</span>
                               <span>Bayar via Bank</span>
+                            </button>
+                          </div>
+                        ) : entry.paymentStatus === 'KONSINYASI' ? (
+                          <div className="mt-1 space-y-1">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-100 text-purple-900 border border-purple-200">
+                              <span className="material-symbols-outlined text-xs">handshake</span>
+                              <span>KONSINYASI</span>
+                            </span>
+                            <p className="text-[10px] text-purple-700 font-medium">
+                              Titip Jual Supplier
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSettleEntry(entry);
+                                setIsSettleModalOpen(true);
+                              }}
+                              className="px-2 py-1 bg-purple-600 hover:bg-purple-700 text-white text-[10px] font-bold rounded-lg flex items-center gap-1 shadow-xs cursor-pointer transition-all"
+                            >
+                              <span className="material-symbols-outlined text-xs">payments</span>
+                              <span>Setor / Rekonsiliasi</span>
                             </button>
                           </div>
                         ) : entry.paymentStatus === 'BELUM_BAYAR' ? (
@@ -1423,7 +1452,7 @@ export const PurchasingPage: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     <button
                       type="button"
                       onClick={() => {
@@ -1453,6 +1482,21 @@ export const PurchasingPage: React.FC = () => {
                     >
                       <span className="material-symbols-outlined text-sm">pending_actions</span>
                       <span>Tempo (Hutang)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDpPaymentStatus('KONSINYASI');
+                        setDpPaymentMethod('KONSINYASI');
+                      }}
+                      className={`py-2 px-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                        dpPaymentStatus === 'KONSINYASI'
+                          ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
+                          : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-50'
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-sm">handshake</span>
+                      <span>Konsinyasi</span>
                     </button>
                     <button
                       type="button"
@@ -1624,6 +1668,23 @@ export const PurchasingPage: React.FC = () => {
                             {btn.label}
                           </button>
                         ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Panel Detail jika Pembayaran KONSINYASI */}
+                  {dpPaymentStatus === 'KONSINYASI' && (
+                    <div className="bg-purple-50/80 p-3.5 rounded-2xl border border-purple-200 space-y-2 animate-fadeIn">
+                      <div className="flex items-start gap-2.5">
+                        <span className="material-symbols-outlined text-purple-700 text-lg shrink-0 mt-0.5">handshake</span>
+                        <div>
+                          <label className="text-[11px] font-bold text-purple-950 block">
+                            Skema Konsinyasi (Titip Jual Supplier):
+                          </label>
+                          <p className="text-[10px] text-purple-800 leading-relaxed mt-0.5">
+                            Barang otomatis masuk ke inventaris toko dan siap dijual. Pembayaran kepada supplier dihitung dan disetorkan secara berkala sesuai jumlah riil barang yang laku terjual.
+                          </p>
+                        </div>
                       </div>
                     </div>
                   )}
@@ -1806,12 +1867,16 @@ export const PurchasingPage: React.FC = () => {
                 <span className={`px-2 py-0.5 rounded-md font-bold text-[10px] ${
                   selectedDpDetail.paymentStatus === 'TEMPO'
                     ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                    : selectedDpDetail.paymentStatus === 'KONSINYASI'
+                    ? 'bg-purple-100 text-purple-900 border border-purple-300'
                     : selectedDpDetail.paymentStatus === 'BELUM_BAYAR'
                     ? 'bg-rose-100 text-rose-900 border border-rose-300'
                     : 'bg-emerald-100 text-emerald-900 border border-emerald-300'
                 }`}>
                   {selectedDpDetail.paymentStatus === 'TEMPO'
                     ? `TEMPO (Jatuh Tempo: ${selectedDpDetail.dueDate || '-'})`
+                    : selectedDpDetail.paymentStatus === 'KONSINYASI'
+                    ? 'KONSINYASI (TITIP JUAL SUPPLIER)'
                     : selectedDpDetail.paymentStatus === 'BELUM_BAYAR'
                     ? 'BELUM DIBAYAR'
                     : 'LUNAS (TERBAYAR)'}
@@ -1825,6 +1890,8 @@ export const PurchasingPage: React.FC = () => {
                     {selectedDpDetail.bankAccountName ||
                       (selectedDpDetail.paymentStatus === 'TEMPO'
                         ? 'Hutang Dagang (Belum Bayar)'
+                        : selectedDpDetail.paymentStatus === 'KONSINYASI'
+                        ? 'Konsinyasi (Titip Jual Supplier)'
                         : selectedDpDetail.paymentMethod === 'CASH'
                         ? 'Kas Tunai Toko'
                         : 'Transfer Bank')}

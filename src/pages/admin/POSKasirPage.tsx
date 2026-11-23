@@ -1726,14 +1726,13 @@ exit
     switch (method) {
       case 'Cash':
         return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-      case 'JPQR / QRIS':
-        return 'bg-purple-50 text-purple-700 border-purple-200';
-      case 'PayPay':
-        return 'bg-rose-50 text-rose-700 border-rose-200';
-      case 'Credit Card':
+      case 'Transfer':
         return 'bg-blue-50 text-blue-700 border-blue-200';
-      case 'IC Card':
-        return 'bg-amber-50 text-amber-700 border-amber-200';
+      case 'QRIS':
+        return 'bg-stone-100 text-stone-800 border-stone-300';
+      case 'JPQR / QRIS Japan':
+      case 'JPQR / QRIS':
+        return 'bg-rose-50 text-rose-700 border-rose-200';
       default:
         return 'bg-stone-50 text-stone-700 border-stone-200';
     }
@@ -1984,11 +1983,10 @@ exit
                 className="bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs font-medium text-stone-700 focus:outline-none focus:ring-1 focus:ring-[#c41230]"
               >
                 <option value="all">{txt.filterAllMethods}</option>
-                <option value="Cash">💵 Cash (Tunai)</option>
-                <option value="JPQR / QRIS">📱 JPQR / QRIS</option>
-                <option value="PayPay">🔴 PayPay QR</option>
-                <option value="Credit Card">💳 Credit Card</option>
-                <option value="IC Card">🚃 IC Card</option>
+                <option value="Cash">💵 Tunai (Cash)</option>
+                <option value="Transfer">🏦 Transfer Bank</option>
+                <option value="QRIS">🇮🇩 QRIS Indonesia</option>
+                <option value="JPQR / QRIS Japan">🇯🇵 QRIS Japan (JPQR)</option>
               </select>
 
               {/* Filter Date Range */}
@@ -2919,10 +2917,9 @@ exit
                 {(
                   [
                     { id: 'Cash', label: txt.payCash },
-                    { id: 'JPQR / QRIS', label: txt.payJpqr },
-                    { id: 'PayPay', label: txt.payPay },
-                    { id: 'Credit Card', label: txt.payCard },
-                    { id: 'IC Card', label: txt.payIc }
+                    { id: 'Transfer', label: '🏦 Transfer Bank' },
+                    { id: 'QRIS', label: '🇮🇩 QRIS Indonesia' },
+                    { id: 'JPQR / QRIS Japan', label: '🇯🇵 QRIS Japan' }
                   ] as const
                 ).map((m) => (
                   <button
@@ -2996,32 +2993,51 @@ exit
               </div>
             )}
 
-            {/* Sub-view for JPQR / QRIS */}
-            {paymentMethod === 'JPQR / QRIS' && (
-              <div className="bg-purple-50 border border-purple-200 p-4 rounded-2xl text-center space-y-2">
-                <div className="w-10 h-10 bg-purple-600 text-white rounded-full flex items-center justify-center mx-auto">
-                  <span className="material-symbols-outlined text-xl">qr_code_2</span>
+            {/* Sub-view for Transfer Bank */}
+            {paymentMethod === 'Transfer' && (
+              <div className="bg-blue-50 border border-blue-200 p-4 rounded-2xl text-center space-y-2">
+                <div className="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center mx-auto">
+                  <span className="material-symbols-outlined text-xl">account_balance</span>
                 </div>
-                <h4 className="text-xs font-bold text-purple-900">{txt.jpqrTitle}</h4>
-                <div className="inline-block bg-white border border-purple-300 rounded-xl px-3 py-1 font-mono font-black text-sm text-purple-900 shadow-xs">
-                  Nominal Scan: {payCurrency === 'IDR' ? formatIdr(totalAmountIDR) : formatJpy(totalAmount)}
+                <h4 className="text-xs font-bold text-blue-900">Transfer Bank Resmi (IDR / Yen)</h4>
+                <div className="inline-block bg-white border border-blue-300 rounded-xl px-3 py-1 font-mono font-black text-sm text-blue-900 shadow-xs">
+                  Nominal: {payCurrency === 'IDR' ? formatIdr(totalAmountIDR) : formatJpy(totalAmount)}
                 </div>
-                <p className="text-[11px] text-purple-700 leading-relaxed">
-                  {payCurrency === 'IDR'
-                    ? 'Pelanggan memindai QRIS dengan m-Banking / e-Wallet Indonesia (BCA, Mandiri, BRI, GoPay, OVO, ShopeePay).'
-                    : txt.jpqrGuideDesc}
+                <p className="text-[11px] text-blue-700 leading-relaxed">
+                  Pelanggan mentransfer ke rekening toko: Yucho Bank (Japan) atau Bank BCA (Indonesia). Kasir mengonfirmasi bukti transfer.
                 </p>
               </div>
             )}
 
-            {/* Sub-view for PayPay */}
-            {paymentMethod === 'PayPay' && (
+            {/* Sub-view for QRIS Indonesia */}
+            {paymentMethod === 'QRIS' && (
+              <div className="bg-stone-50 border border-stone-300 p-4 rounded-2xl text-center space-y-2">
+                <div className="w-10 h-10 bg-stone-900 text-white rounded-full flex items-center justify-center mx-auto">
+                  <span className="material-symbols-outlined text-xl">qr_code_2</span>
+                </div>
+                <h4 className="text-xs font-bold text-stone-900">QRIS Standar Nasional Indonesia</h4>
+                <div className="inline-block bg-white border border-stone-300 rounded-xl px-3 py-1 font-mono font-black text-sm text-stone-900 shadow-xs">
+                  Nominal Scan: {formatIdr(totalAmountIDR)}
+                </div>
+                <p className="text-[11px] text-stone-600 leading-relaxed">
+                  Pelanggan memindai QRIS dengan m-Banking / e-Wallet Indonesia (BCA, Mandiri, BRI, BNI, GoPay, OVO, ShopeePay, DANA).
+                </p>
+              </div>
+            )}
+
+            {/* Sub-view for JPQR / QRIS Japan */}
+            {(paymentMethod === 'JPQR / QRIS Japan' || (paymentMethod as any) === 'JPQR / QRIS') && (
               <div className="bg-rose-50 border border-rose-200 p-4 rounded-2xl text-center space-y-2">
-                <div className="w-10 h-10 bg-rose-600 text-white rounded-full flex items-center justify-center mx-auto">
+                <div className="w-10 h-10 bg-[#c41230] text-white rounded-full flex items-center justify-center mx-auto">
                   <span className="material-symbols-outlined text-xl">qr_code_scanner</span>
                 </div>
-                <h4 className="text-xs font-bold text-rose-900">PayPay QR Stand Payment</h4>
-                <p className="text-[11px] text-rose-700 leading-relaxed">{txt.payPayGuide}</p>
+                <h4 className="text-xs font-bold text-[#c41230]">JPQR / JAPAN QRIS Terminal</h4>
+                <div className="inline-block bg-white border border-red-300 rounded-xl px-3 py-1 font-mono font-black text-sm text-[#c41230] shadow-xs">
+                  Nominal Scan: {formatJpy(totalAmount)}
+                </div>
+                <p className="text-[11px] text-rose-700 leading-relaxed">
+                  {txt.jpqrGuideDesc}
+                </p>
               </div>
             )}
 
