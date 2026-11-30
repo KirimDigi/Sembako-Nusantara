@@ -71,6 +71,11 @@ export const POSCollapsedSidebar: React.FC<POSCollapsedSidebarProps> = ({
           label: language === 'JP' ? `売上履歴 (${posTransactionsCount})` : language === 'EN' ? `Sales History (${posTransactionsCount})` : `Riwayat Penjualan (${posTransactionsCount})`,
           path: '/admin/pos?tab=history',
           icon: 'receipt_long'
+        },
+        {
+          label: language === 'JP' ? '顧客用サブ画面 (Display)' : language === 'EN' ? 'Customer Display Screen' : 'Layar Pelanggan (Display)',
+          path: '/pos-display',
+          icon: 'tv'
         }
       ]
     },
@@ -106,7 +111,7 @@ export const POSCollapsedSidebar: React.FC<POSCollapsedSidebarProps> = ({
       icon: 'local_shipping',
       badge: pendingOrdersCount > 0 ? pendingOrdersCount : null,
       badgeColor: 'bg-[#c41230] text-white',
-      allowedRoles: ['Super Admin (Owner)', 'Kasir (POS)', 'Admin Gudang'],
+      allowedRoles: ['Super Admin (Owner)', 'Admin Gudang'],
       isActive: location.pathname === '/admin/orders'
     },
     {
@@ -126,7 +131,7 @@ export const POSCollapsedSidebar: React.FC<POSCollapsedSidebarProps> = ({
       desc: language === 'JP' ? '顧客・会員・ポイント管理' : language === 'EN' ? 'Customer directory & CRM' : 'Pelanggan & poin reward',
       path: '/admin/crm',
       icon: 'group',
-      allowedRoles: ['Super Admin (Owner)', 'Kasir (POS)'],
+      allowedRoles: ['Super Admin (Owner)'],
       isActive: location.pathname === '/admin/crm'
     },
     {
@@ -204,6 +209,7 @@ export const POSCollapsedSidebar: React.FC<POSCollapsedSidebarProps> = ({
       <nav className="flex-1 flex flex-col items-center justify-center gap-2 my-auto py-2 overflow-y-auto overflow-x-hidden no-scrollbar w-full px-2">
         {navItems.map((item) => {
           const isAllowed = item.allowedRoles.includes(activeRole);
+          if (!isAllowed) return null;
           const active = item.isActive;
 
           return (

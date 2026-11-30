@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { isSamePhoneNumber } from './AuthContext';
+import { isSamePhoneNumber, useAuth } from './AuthContext';
 import {
   Product,
   Warehouse,
@@ -322,7 +322,28 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return saved ? JSON.parse(saved) : INITIAL_WHOLESALE_PRICES;
   });
   const [competitorPrices] = useState<CompetitorPrice[]>(INITIAL_COMPETITOR_PRICES);
-  const [activeRole, setActiveRole] = useState<UserRole>('Super Admin (Owner)');
+  
+  const { currentUser } = useAuth();
+  const isCashierAccount = Boolean(
+    currentUser?.role === 'Kasir (POS)' ||
+    currentUser?.role?.toLowerCase().includes('kasir') ||
+    currentUser?.role?.toLowerCase().includes('pos') ||
+    currentUser?.role?.toLowerCase().includes('supervisor') ||
+    currentUser?.role?.toLowerCase().includes('spv') ||
+    currentUser?.id?.toLowerCase().startsWith('pos-') ||
+    currentUser?.name?.toLowerCase().includes('kasir')
+  );
+
+  const [simulatedRole, setSimulatedRole] = useState<UserRole>('Super Admin (Owner)');
+
+  // Otomatis kunci role jika akun yang login adalah Kasir POS, tidak bisa diubah ke Admin atau lainnya
+  const activeRole: UserRole = isCashierAccount ? 'Kasir (POS)' : simulatedRole;
+
+  const setActiveRole = (role: UserRole) => {
+    // Akun kasir POS dikunci permanen, tidak boleh mengubah role
+    if (isCashierAccount) return;
+    setSimulatedRole(role);
+  };
 
   useEffect(() => {
     try {

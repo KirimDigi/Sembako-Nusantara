@@ -72,11 +72,17 @@ const AppContent: React.FC = () => {
     currentUser?.role?.toLowerCase().includes('pos') ||
     currentUser?.role?.toLowerCase().includes('supervisor') ||
     currentUser?.role?.toLowerCase().includes('spv') ||
-    currentUser?.id?.toLowerCase().startsWith('pos-');
+    currentUser?.id?.toLowerCase().startsWith('pos-') ||
+    currentUser?.name?.toLowerCase().includes('kasir');
 
-  // Akun POS dilarang mengakses halaman belanja / publik / customer:
-  // Jika sedang login dengan akun POS dan membuka rute non-admin, langsung arahkan ke Kasir Scan Barcode
-  if (isPosAccount && !location.pathname.startsWith('/admin') && location.pathname !== '/pos-display') {
+  // Akun POS / Kasir hanya diizinkan mengakses Mesin Kasir (/admin/pos) dan Layar Pelanggan (/pos-display & /admin/pos/display)
+  // Rahasia & Privasi: Blokir akses ke halaman belanja publik dan semua modul rahasia admin (Dashboard, Accounting, Purchasing, Reports, Settings, Inventory, dll)
+  const isAllowedPosPath =
+    location.pathname === '/admin/pos' ||
+    location.pathname === '/admin/pos/display' ||
+    location.pathname === '/pos-display';
+
+  if (isPosAccount && !isAllowedPosPath) {
     return <Navigate to="/admin/pos" replace />;
   }
 

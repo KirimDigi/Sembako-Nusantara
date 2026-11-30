@@ -34,6 +34,16 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
     setActiveRole
   } = useAdmin();
   const { currentUser, logout } = useAuth();
+  const isCashierUser = Boolean(
+    currentUser?.role === 'Kasir (POS)' ||
+    currentUser?.role?.toLowerCase().includes('kasir') ||
+    currentUser?.role?.toLowerCase().includes('pos') ||
+    currentUser?.role?.toLowerCase().includes('supervisor') ||
+    currentUser?.role?.toLowerCase().includes('spv') ||
+    currentUser?.id?.toLowerCase().startsWith('pos-') ||
+    currentUser?.name?.toLowerCase().includes('kasir')
+  );
+  const isCashierMode = isCashierUser || activeRole === 'Kasir (POS)';
   const { t, language, setLanguage } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isMasterDataOpen, setIsMasterDataOpen] = useState(false);
@@ -174,7 +184,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
       badge: `${customers.length}`,
       badgeColor: 'bg-indigo-600 text-white',
       isActive: location.pathname === '/admin/crm' && (location.search.includes('tab=members') || (!location.search.includes('tab=vouchers') && location.pathname === '/admin/crm')),
-      allowedRoles: ['Super Admin (Owner)', 'Kasir (POS)']
+      allowedRoles: ['Super Admin (Owner)']
     },
     {
       id: 'promotions',
@@ -189,7 +199,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
         location.pathname === '/admin/promo' ||
         location.pathname === '/admin/voucher' ||
         location.pathname === '/admin/harga-grosir',
-      allowedRoles: ['Super Admin (Owner)', 'Kasir (POS)', 'Admin Gudang']
+      allowedRoles: ['Super Admin (Owner)', 'Admin Gudang']
     },
     {
       id: 'banners',
@@ -199,7 +209,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
       badge: '3 Slide',
       badgeColor: 'bg-rose-600 text-white',
       isActive: location.pathname === '/admin/crm' && location.search.includes('tab=banners'),
-      allowedRoles: ['Super Admin (Owner)', 'Kasir (POS)']
+      allowedRoles: ['Super Admin (Owner)']
     }
   ];
 
@@ -234,6 +244,16 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
       badgeColor: 'bg-blue-600 text-white',
       isActive: location.pathname === '/admin/pos' && (location.search.includes('tab=history') || location.search.includes('tab=sales')),
       allowedRoles: ['Super Admin (Owner)', 'Kasir (POS)', 'Finance / Akuntan']
+    },
+    {
+      id: 'display',
+      label: language === 'JP' ? 'お客様用ディスプレイ' : language === 'EN' ? 'Customer Display Screen' : 'Layar Pelanggan (Display)',
+      path: '/admin/pos/display',
+      icon: 'tv',
+      badge: 'Dual Screen',
+      badgeColor: 'bg-purple-600 text-white',
+      isActive: location.pathname === '/admin/pos/display' || location.pathname === '/pos-display',
+      allowedRoles: ['Super Admin (Owner)', 'Kasir (POS)']
     }
   ];
 
@@ -447,7 +467,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
       icon: 'local_shipping',
       badge: pendingOrdersCount > 0 ? `${pendingOrdersCount} ${language === 'JP' ? '件新規' : language === 'EN' ? 'New' : 'Baru'}` : null,
       badgeColor: 'bg-[#c41230] text-white',
-      allowedRoles: ['Super Admin (Owner)', 'Kasir (POS)', 'Admin Gudang']
+      allowedRoles: ['Super Admin (Owner)', 'Admin Gudang']
     },
     {
       label: t('admin_nav_accounting'),
@@ -463,7 +483,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
       path: '/admin/crm',
       icon: 'group',
       badge: null,
-      allowedRoles: ['Super Admin (Owner)', 'Kasir (POS)']
+      allowedRoles: ['Super Admin (Owner)']
     },
     {
       label: t('admin_nav_laporan'),
@@ -643,17 +663,27 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
                 ? 'Active Role (Simulation):'
                 : 'Role Aktif (Simulasi):'}
             </label>
-            <select
-              value={activeRole}
-              onChange={(e) => setActiveRole(e.target.value as UserRole)}
-              className="w-full bg-stone-800 text-xs text-stone-100 rounded-lg px-2.5 py-1.5 border border-stone-700 font-medium focus:outline-none focus:ring-1 focus:ring-[#c41230]"
-            >
-              {rolesList.map((r) => (
-                <option key={r} value={r}>
-                  {roleLabels[r]?.[language] || r}
-                </option>
-              ))}
-            </select>
+            {isCashierUser ? (
+              <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-emerald-950/40 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-sm">lock</span>
+                  <span>{language === 'JP' ? 'レジ係 (POS) - ロック済み' : language === 'EN' ? 'Cashier (POS) - Locked' : 'Kasir POS (Terkunci)'}</span>
+                </div>
+                <span className="text-[9px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded font-mono">STAFF</span>
+              </div>
+            ) : (
+              <select
+                value={activeRole}
+                onChange={(e) => setActiveRole(e.target.value as UserRole)}
+                className="w-full bg-stone-800 text-xs text-stone-100 rounded-lg px-2.5 py-1.5 border border-stone-700 font-medium focus:outline-none focus:ring-1 focus:ring-[#c41230]"
+              >
+                {rolesList.map((r) => (
+                  <option key={r} value={r}>
+                    {roleLabels[r]?.[language] || r}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
 
           {/* Navigation Links */}
@@ -663,6 +693,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
               const item = navItems[0];
               const isActive = location.pathname === item.path;
               const isAllowed = item.allowedRoles.includes(activeRole);
+              if (!isAllowed || isCashierMode) return null;
               return (
                 <Link
                   key={item.path}
@@ -671,9 +702,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
                   className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                     isActive
                       ? 'bg-[#c41230] text-white shadow-md'
-                      : isAllowed
-                      ? 'text-stone-300 hover:bg-stone-800/80 hover:text-white'
-                      : 'text-stone-600 hover:bg-stone-900 cursor-not-allowed opacity-50'
+                      : 'text-stone-300 hover:bg-stone-800/80 hover:text-white'
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -684,72 +713,74 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
               );
             })()}
 
-            {/* 2. Master Data (Expandable Menu with 5 Sub-menus) */}
-            <div className="pt-1">
-              <button
-                type="button"
-                onClick={() => setIsMasterDataOpen(!isMasterDataOpen)}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
-                  isAnyMasterDataActive && !isMasterDataOpen
-                    ? 'bg-[#c41230]/20 text-[#ff4d6d] border border-[#c41230]/40'
-                    : 'text-stone-200 hover:bg-stone-800/80'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-lg text-amber-400">dataset</span>
-                  <span>{language === 'JP' ? 'マスターデータ' : language === 'EN' ? 'Master Data' : 'Master Data'}</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-md font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                    {masterSubItems.length}
-                  </span>
-                  <span
-                    className={`material-symbols-outlined text-base text-stone-400 transition-transform duration-200 ${
-                      isMasterDataOpen ? 'rotate-180 text-amber-400' : ''
+            {/* 2. Master Data (Expandable Menu with Sub-menus) */}
+            {(() => {
+              const visibleMasterSubItems = masterSubItems.filter((sub) => sub.allowedRoles.includes(activeRole));
+              if (isCashierMode || visibleMasterSubItems.length === 0) return null;
+
+              return (
+                <div className="pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setIsMasterDataOpen(!isMasterDataOpen)}
+                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                      isAnyMasterDataActive && !isMasterDataOpen
+                        ? 'bg-[#c41230]/20 text-[#ff4d6d] border border-[#c41230]/40'
+                        : 'text-stone-200 hover:bg-stone-800/80'
                     }`}
                   >
-                    expand_more
-                  </span>
-                </div>
-              </button>
-
-              {/* Sub-menu List */}
-              {isMasterDataOpen && (
-                <div className="mt-1 ml-3 pl-3 border-l-2 border-amber-500/30 space-y-1 animate-fadeIn">
-                  {masterSubItems.map((sub) => {
-                    const isAllowed = sub.allowedRoles.includes(activeRole);
-                    return (
-                      <Link
-                        key={sub.id}
-                        to={sub.path}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className={`flex items-center justify-between px-3 py-2 rounded-lg text-[11px] font-medium transition-all ${
-                          sub.isActive
-                            ? 'bg-[#c41230] text-white font-bold shadow-xs'
-                            : isAllowed
-                            ? 'text-stone-300 hover:bg-stone-800 hover:text-white'
-                            : 'text-stone-600 hover:bg-stone-900 cursor-not-allowed opacity-50'
+                    <div className="flex items-center gap-3">
+                      <span className="material-symbols-outlined text-lg text-amber-400">dataset</span>
+                      <span>{language === 'JP' ? 'マスターデータ' : language === 'EN' ? 'Master Data' : 'Master Data'}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] px-1.5 py-0.5 rounded-md font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                        {visibleMasterSubItems.length}
+                      </span>
+                      <span
+                        className={`material-symbols-outlined text-base text-stone-400 transition-transform duration-200 ${
+                          isMasterDataOpen ? 'rotate-180 text-amber-400' : ''
                         }`}
                       >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="material-symbols-outlined text-base shrink-0 opacity-80">{sub.icon}</span>
-                          <span className="truncate">{sub.label}</span>
-                        </div>
-                        {sub.badge && (
-                          <span
-                            className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold shrink-0 ml-1.5 ${
-                              sub.badgeColor || 'bg-stone-700 text-stone-200'
-                            }`}
-                          >
-                            {sub.badge}
-                          </span>
-                        )}
-                      </Link>
-                    );
-                  })}
+                        expand_more
+                      </span>
+                    </div>
+                  </button>
+
+                  {/* Sub-menu List */}
+                  {isMasterDataOpen && (
+                    <div className="mt-1 ml-3 pl-3 border-l-2 border-amber-500/30 space-y-1 animate-fadeIn">
+                      {visibleMasterSubItems.map((sub) => (
+                        <Link
+                          key={sub.id}
+                          to={sub.path}
+                          onClick={() => setMobileMenuOpen(false)}
+                          className={`flex items-center justify-between px-3 py-2 rounded-lg text-[11px] font-medium transition-all ${
+                            sub.isActive
+                              ? 'bg-[#c41230] text-white font-bold shadow-xs'
+                              : 'text-stone-300 hover:bg-stone-800 hover:text-white'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="material-symbols-outlined text-base shrink-0 opacity-80">{sub.icon}</span>
+                            <span className="truncate">{sub.label}</span>
+                          </div>
+                          {sub.badge && (
+                            <span
+                              className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold shrink-0 ml-1.5 ${
+                                sub.badgeColor || 'bg-stone-700 text-stone-200'
+                              }`}
+                            >
+                              {sub.badge}
+                            </span>
+                          )}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
+              );
+            })()}
 
             {/* 3. Remaining Main Navigation Links */}
             {navItems.slice(1).map((item) => {
@@ -757,6 +788,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
 
               // Special treatment for POS Kasir Toko with Sub-menus (Mesin Kasir & Daftar Penjualan Kasir)
               if (item.isPosGroup) {
+                if (!isAllowed) return null;
+                const visiblePosSubItems = posSubItems.filter((sub) => sub.allowedRoles.includes(activeRole));
+
                 return (
                   <div key={item.path} className="pt-1">
                     <button
@@ -774,7 +808,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
                       </div>
                       <div className="flex items-center gap-1.5">
                         <span className="text-[10px] px-1.5 py-0.5 rounded-md font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                          {posSubItems.length}
+                          {visiblePosSubItems.length}
                         </span>
                         <span
                           className={`material-symbols-outlined text-base text-stone-400 transition-transform duration-200 ${
@@ -789,45 +823,43 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
                     {/* POS Sub-menu List */}
                     {isPosOpen && (
                       <div className="mt-1 ml-3 pl-3 border-l-2 border-emerald-500/30 space-y-1 animate-fadeIn">
-                        {posSubItems.map((sub) => {
-                          const subAllowed = sub.allowedRoles.includes(activeRole);
-                          return (
-                            <Link
-                              key={sub.id}
-                              to={sub.path}
-                              onClick={() => setMobileMenuOpen(false)}
-                              className={`flex items-center justify-between px-3 py-2 rounded-lg text-[11px] font-medium transition-all ${
-                                sub.isActive
-                                  ? 'bg-[#c41230] text-white font-bold shadow-xs'
-                                  : subAllowed
-                                  ? 'text-stone-300 hover:bg-stone-800 hover:text-white'
-                                  : 'text-stone-600 hover:bg-stone-900 cursor-not-allowed opacity-50'
-                              }`}
-                            >
-                              <div className="flex items-center gap-2 min-w-0">
-                                <span className="material-symbols-outlined text-base shrink-0 opacity-80">{sub.icon}</span>
-                                <span className="truncate">{sub.label}</span>
-                              </div>
-                              {sub.badge && (
-                                <span
-                                  className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold shrink-0 ml-1.5 ${
-                                    sub.badgeColor || 'bg-stone-700 text-stone-200'
-                                  }`}
-                                >
-                                  {sub.badge}
-                                </span>
-                              )}
-                            </Link>
-                          );
-                        })}
+                        {visiblePosSubItems.map((sub) => (
+                          <Link
+                            key={sub.id}
+                            to={sub.path}
+                            onClick={() => setMobileMenuOpen(false)}
+                            className={`flex items-center justify-between px-3 py-2 rounded-lg text-[11px] font-medium transition-all ${
+                              sub.isActive
+                                ? 'bg-[#c41230] text-white font-bold shadow-xs'
+                                : 'text-stone-300 hover:bg-stone-800 hover:text-white'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="material-symbols-outlined text-base shrink-0 opacity-80">{sub.icon}</span>
+                              <span className="truncate">{sub.label}</span>
+                            </div>
+                            {sub.badge && (
+                              <span
+                                className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold shrink-0 ml-1.5 ${
+                                  sub.badgeColor || 'bg-stone-700 text-stone-200'
+                                }`}
+                              >
+                                {sub.badge}
+                              </span>
+                            )}
+                          </Link>
+                        ))}
                       </div>
                     )}
                   </div>
                 );
               }
 
-              // Special treatment for Pembelian with Sub-menus (Transaksi Pembelian, Supplier PO, Pembanding Harga Vendor, Daftar Supplier)
+              // Special treatment for Pembelian with Sub-menus
               if ((item as any).isPembelianGroup) {
+                const visiblePembelianSubItems = pembelianSubItems.filter((sub) => sub.allowedRoles.includes(activeRole));
+                if (isCashierMode || !isAllowed || visiblePembelianSubItems.length === 0) return null;
+
                 return (
                   <div key={item.path} className="pt-1">
                     <button
@@ -845,7 +877,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
                       </div>
                       <div className="flex items-center gap-1.5">
                         <span className="text-[10px] px-1.5 py-0.5 rounded-md font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                          {pembelianSubItems.length}
+                          {visiblePembelianSubItems.length}
                         </span>
                         <span
                           className={`material-symbols-outlined text-base text-stone-400 transition-transform duration-200 ${
@@ -860,45 +892,43 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
                     {/* Pembelian Sub-menu List */}
                     {isPembelianOpen && (
                       <div className="mt-1 ml-3 pl-3 border-l-2 border-rose-500/30 space-y-1 animate-fadeIn">
-                        {pembelianSubItems.map((sub) => {
-                          const subAllowed = sub.allowedRoles.includes(activeRole);
-                          return (
-                            <Link
-                              key={sub.id}
-                              to={sub.path}
-                              onClick={() => setMobileMenuOpen(false)}
-                              className={`flex items-center justify-between px-3 py-2 rounded-lg text-[11px] font-medium transition-all ${
-                                sub.isActive
-                                  ? 'bg-[#c41230] text-white font-bold shadow-xs'
-                                  : subAllowed
-                                  ? 'text-stone-300 hover:bg-stone-800 hover:text-white'
-                                  : 'text-stone-600 hover:bg-stone-900 cursor-not-allowed opacity-50'
-                              }`}
-                            >
-                              <div className="flex items-center gap-2 min-w-0">
-                                <span className="material-symbols-outlined text-base shrink-0 opacity-80">{sub.icon}</span>
-                                <span className="truncate">{sub.label}</span>
-                              </div>
-                              {sub.badge && (
-                                <span
-                                  className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold shrink-0 ml-1.5 ${
-                                    sub.badgeColor || 'bg-stone-700 text-stone-200'
-                                  }`}
-                                >
-                                  {sub.badge}
-                                </span>
-                              )}
-                            </Link>
-                          );
-                        })}
+                        {visiblePembelianSubItems.map((sub) => (
+                          <Link
+                            key={sub.id}
+                            to={sub.path}
+                            onClick={() => setMobileMenuOpen(false)}
+                            className={`flex items-center justify-between px-3 py-2 rounded-lg text-[11px] font-medium transition-all ${
+                              sub.isActive
+                                ? 'bg-[#c41230] text-white font-bold shadow-xs'
+                                : 'text-stone-300 hover:bg-stone-800 hover:text-white'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="material-symbols-outlined text-base shrink-0 opacity-80">{sub.icon}</span>
+                              <span className="truncate">{sub.label}</span>
+                            </div>
+                            {sub.badge && (
+                              <span
+                                className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold shrink-0 ml-1.5 ${
+                                  sub.badgeColor || 'bg-stone-700 text-stone-200'
+                                }`}
+                              >
+                                {sub.badge}
+                              </span>
+                            )}
+                          </Link>
+                        ))}
                       </div>
                     )}
                   </div>
                 );
               }
 
-              // Special treatment for Accounting & Pajak with 4 Sub-menus
+              // Special treatment for Accounting & Pajak
               if (item.isAccountingGroup) {
+                const visibleAccountingSubItems = accountingSubItems.filter((sub) => sub.allowedRoles.includes(activeRole));
+                if (isCashierMode || !isAllowed || visibleAccountingSubItems.length === 0) return null;
+
                 return (
                   <div key={item.path} className="pt-1">
                     <button
@@ -916,7 +946,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
                       </div>
                       <div className="flex items-center gap-1.5">
                         <span className="text-[10px] px-1.5 py-0.5 rounded-md font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                          {accountingSubItems.length}
+                          {visibleAccountingSubItems.length}
                         </span>
                         <span
                           className={`material-symbols-outlined text-base text-stone-400 transition-transform duration-200 ${
@@ -931,45 +961,43 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
                     {/* Accounting Sub-menu List */}
                     {isAccountingOpen && (
                       <div className="mt-1 ml-3 pl-3 border-l-2 border-emerald-500/30 space-y-1 animate-fadeIn">
-                        {accountingSubItems.map((sub) => {
-                          const subAllowed = sub.allowedRoles.includes(activeRole);
-                          return (
-                            <Link
-                              key={sub.id}
-                              to={sub.path}
-                              onClick={() => setMobileMenuOpen(false)}
-                              className={`flex items-center justify-between px-3 py-2 rounded-lg text-[11px] font-medium transition-all ${
-                                sub.isActive
-                                  ? 'bg-[#c41230] text-white font-bold shadow-xs'
-                                  : subAllowed
-                                  ? 'text-stone-300 hover:bg-stone-800 hover:text-white'
-                                  : 'text-stone-600 hover:bg-stone-900 cursor-not-allowed opacity-50'
-                              }`}
-                            >
-                              <div className="flex items-center gap-2 min-w-0">
-                                <span className="material-symbols-outlined text-base shrink-0 opacity-80">{sub.icon}</span>
-                                <span className="truncate">{sub.label}</span>
-                              </div>
-                              {sub.badge && (
-                                <span
-                                  className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold shrink-0 ml-1.5 ${
-                                    sub.badgeColor || 'bg-stone-700 text-stone-200'
-                                  }`}
-                                >
-                                  {sub.badge}
-                                </span>
-                              )}
-                            </Link>
-                          );
-                        })}
+                        {visibleAccountingSubItems.map((sub) => (
+                          <Link
+                            key={sub.id}
+                            to={sub.path}
+                            onClick={() => setMobileMenuOpen(false)}
+                            className={`flex items-center justify-between px-3 py-2 rounded-lg text-[11px] font-medium transition-all ${
+                              sub.isActive
+                                ? 'bg-[#c41230] text-white font-bold shadow-xs'
+                                : 'text-stone-300 hover:bg-stone-800 hover:text-white'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="material-symbols-outlined text-base shrink-0 opacity-80">{sub.icon}</span>
+                              <span className="truncate">{sub.label}</span>
+                            </div>
+                            {sub.badge && (
+                              <span
+                                className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold shrink-0 ml-1.5 ${
+                                  sub.badgeColor || 'bg-stone-700 text-stone-200'
+                                }`}
+                              >
+                                {sub.badge}
+                              </span>
+                            )}
+                          </Link>
+                        ))}
                       </div>
                     )}
                   </div>
                 );
               }
 
-              // Special treatment for Laporan with 5 Sub-menus (Omzet Harian, Bulanan, Tahunan, Neraca, Laba Rugi)
+              // Special treatment for Laporan with Sub-menus
               if ((item as any).isLaporanGroup) {
+                const visibleLaporanSubItems = laporanSubItems.filter((sub) => sub.allowedRoles.includes(activeRole));
+                if (isCashierMode || !isAllowed || visibleLaporanSubItems.length === 0) return null;
+
                 return (
                   <div key={item.path} className="pt-1">
                     <button
@@ -987,7 +1015,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
                       </div>
                       <div className="flex items-center gap-1.5">
                         <span className="text-[10px] px-1.5 py-0.5 rounded-md font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">
-                          {laporanSubItems.length}
+                          {visibleLaporanSubItems.length}
                         </span>
                         <span
                           className={`material-symbols-outlined text-base text-stone-400 transition-transform duration-200 ${
@@ -1002,45 +1030,43 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
                     {/* Laporan Sub-menu List */}
                     {isLaporanOpen && (
                       <div className="mt-1 ml-3 pl-3 border-l-2 border-blue-500/30 space-y-1 animate-fadeIn">
-                        {laporanSubItems.map((sub) => {
-                          const subAllowed = sub.allowedRoles.includes(activeRole);
-                          return (
-                            <Link
-                              key={sub.id}
-                              to={sub.path}
-                              onClick={() => setMobileMenuOpen(false)}
-                              className={`flex items-center justify-between px-3 py-2 rounded-lg text-[11px] font-medium transition-all ${
-                                sub.isActive
-                                  ? 'bg-[#c41230] text-white font-bold shadow-xs'
-                                  : subAllowed
-                                  ? 'text-stone-300 hover:bg-stone-800 hover:text-white'
-                                  : 'text-stone-600 hover:bg-stone-900 cursor-not-allowed opacity-50'
-                              }`}
-                            >
-                              <div className="flex items-center gap-2 min-w-0">
-                                <span className="material-symbols-outlined text-base shrink-0 opacity-80">{sub.icon}</span>
-                                <span className="truncate">{sub.label}</span>
-                              </div>
-                              {sub.badge && (
-                                <span
-                                  className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold shrink-0 ml-1.5 ${
-                                    sub.badgeColor || 'bg-stone-700 text-stone-200'
-                                  }`}
-                                >
-                                  {sub.badge}
-                                </span>
-                              )}
-                            </Link>
-                          );
-                        })}
+                        {visibleLaporanSubItems.map((sub) => (
+                          <Link
+                            key={sub.id}
+                            to={sub.path}
+                            onClick={() => setMobileMenuOpen(false)}
+                            className={`flex items-center justify-between px-3 py-2 rounded-lg text-[11px] font-medium transition-all ${
+                              sub.isActive
+                                ? 'bg-[#c41230] text-white font-bold shadow-xs'
+                                : 'text-stone-300 hover:bg-stone-800 hover:text-white'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="material-symbols-outlined text-base shrink-0 opacity-80">{sub.icon}</span>
+                              <span className="truncate">{sub.label}</span>
+                            </div>
+                            {sub.badge && (
+                              <span
+                                className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold shrink-0 ml-1.5 ${
+                                  sub.badgeColor || 'bg-stone-700 text-stone-200'
+                                }`}
+                              >
+                                {sub.badge}
+                              </span>
+                            )}
+                          </Link>
+                        ))}
                       </div>
                     )}
                   </div>
                 );
               }
 
-              // Special treatment for Pengaturan with Sub-menus (Kelola Kasir)
+              // Special treatment for Pengaturan with Sub-menus
               if ((item as any).isSettingsGroup) {
+                const visibleSettingsSubItems = settingsSubItems.filter((sub) => sub.allowedRoles.includes(activeRole));
+                if (isCashierMode || !isAllowed || visibleSettingsSubItems.length === 0) return null;
+
                 return (
                   <div key={item.path} className="pt-1">
                     <button
@@ -1058,7 +1084,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
                       </div>
                       <div className="flex items-center gap-1.5">
                         <span className="text-[10px] px-1.5 py-0.5 rounded-md font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
-                          {settingsSubItems.length}
+                          {visibleSettingsSubItems.length}
                         </span>
                         <span
                           className={`material-symbols-outlined text-base text-stone-400 transition-transform duration-200 ${
@@ -1073,43 +1099,40 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
                     {/* Settings Sub-menu List */}
                     {isSettingsOpen && (
                       <div className="mt-1 ml-3 pl-3 border-l-2 border-purple-500/30 space-y-1 animate-fadeIn">
-                        {settingsSubItems.map((sub) => {
-                          const subAllowed = sub.allowedRoles.includes(activeRole);
-                          return (
-                            <Link
-                              key={sub.id}
-                              to={sub.path}
-                              onClick={() => setMobileMenuOpen(false)}
-                              className={`flex items-center justify-between px-3 py-2 rounded-lg text-[11px] font-medium transition-all ${
-                                sub.isActive
-                                  ? 'bg-[#c41230] text-white font-bold shadow-xs'
-                                  : subAllowed
-                                  ? 'text-stone-300 hover:bg-stone-800 hover:text-white'
-                                  : 'text-stone-600 hover:bg-stone-900 cursor-not-allowed opacity-50'
-                              }`}
-                            >
-                              <div className="flex items-center gap-2 min-w-0">
-                                <span className="material-symbols-outlined text-base shrink-0 opacity-80">{sub.icon}</span>
-                                <span className="truncate">{sub.label}</span>
-                              </div>
-                              {sub.badge && (
-                                <span
-                                  className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold shrink-0 ml-1.5 ${
-                                    sub.badgeColor || 'bg-stone-700 text-stone-200'
-                                  }`}
-                                >
-                                  {sub.badge}
-                                </span>
-                              )}
-                            </Link>
-                          );
-                        })}
+                        {visibleSettingsSubItems.map((sub) => (
+                          <Link
+                            key={sub.id}
+                            to={sub.path}
+                            onClick={() => setMobileMenuOpen(false)}
+                            className={`flex items-center justify-between px-3 py-2 rounded-lg text-[11px] font-medium transition-all ${
+                              sub.isActive
+                                ? 'bg-[#c41230] text-white font-bold shadow-xs'
+                                : 'text-stone-300 hover:bg-stone-800 hover:text-white'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="material-symbols-outlined text-base shrink-0 opacity-80">{sub.icon}</span>
+                              <span className="truncate">{sub.label}</span>
+                            </div>
+                            {sub.badge && (
+                              <span
+                                className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold shrink-0 ml-1.5 ${
+                                  sub.badgeColor || 'bg-stone-700 text-stone-200'
+                                }`}
+                              >
+                                {sub.badge}
+                              </span>
+                            )}
+                          </Link>
+                        ))}
                       </div>
                     )}
                   </div>
                 );
               }
 
+              // Standalone navigation items (Inventory, Orders, CRM)
+              if (!isAllowed || isCashierMode) return null;
               const isActive = location.pathname === item.path;
 
               return (
@@ -1120,9 +1143,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
                   className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                     isActive
                       ? 'bg-[#c41230] text-white shadow-md'
-                      : isAllowed
-                      ? 'text-stone-300 hover:bg-stone-800/80 hover:text-white'
-                      : 'text-stone-600 hover:bg-stone-900 cursor-not-allowed opacity-50'
+                      : 'text-stone-300 hover:bg-stone-800/80 hover:text-white'
                   }`}
                 >
                   <div className="flex items-center gap-3">
