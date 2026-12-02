@@ -89,7 +89,6 @@ export const CheckoutCrossSell: React.FC<CheckoutCrossSellProps> = ({
           {recommendations.map(({ product, badge, reason }) => {
             const isJustAdded = addedItemIds[product.id];
             const priceTax = product.priceTax || Math.round((product.price || 0) * 1.08);
-            const priceTaxIdr = convertJpyToIdr(priceTax, exchangeRate);
             const badgeText = badge[language] || badge.ID;
             const reasonText = reason[language] || reason.ID;
 
@@ -140,11 +139,6 @@ export const CheckoutCrossSell: React.FC<CheckoutCrossSellProps> = ({
                     <span className="font-extrabold text-xs sm:text-sm text-stone-900">
                       {formatJpy(priceTax)}
                     </span>
-                    {language === 'ID' && (
-                      <span className="text-[10px] text-stone-500 font-medium">
-                        ≈ {formatIdr(priceTaxIdr)}
-                      </span>
-                    )}
                   </div>
 
                   {/* Add Button */}

@@ -7,7 +7,6 @@ import { useAdmin } from '../../context/AdminContext';
 import { Product } from '../../types';
 import { smartSearchProducts } from '../../utils/smartSearch';
 import { resolveProductImage, getPlaceholderImage } from '../common/ProductImage';
-import { useExchangeRate, convertJpyToIdr, formatIdr } from '../../utils/currency';
 import { PromoBannerSlider } from '../home/PromoBannerSlider';
 
 interface ProductCatalogSectionProps {
@@ -28,7 +27,6 @@ export const ProductCatalogSection: React.FC<ProductCatalogSectionProps> = ({
   const navigate = useNavigate();
   const { addToCart } = useCart();
   const { language } = useLanguage();
-  const exchangeRate = useExchangeRate();
   const { itemDiscounts, products: adminProducts } = useAdmin();
   const products = adminProducts && adminProducts.length > 0 ? adminProducts : PRODUCTS_DATA;
   const [searchParams, setSearchParams] = useSearchParams();
@@ -906,11 +904,6 @@ export const ProductCatalogSection: React.FC<ProductCatalogSectionProps> = ({
                                   </span>
                                 ) : null}
                               </div>
-                              {language === 'ID' && (
-                                <div className="text-[11px] sm:text-xs font-bold text-emerald-700 leading-tight mt-0.5">
-                                  ≈ {formatIdr(convertJpyToIdr(displayPrice, exchangeRate))}
-                                </div>
-                              )}
                               <span className="text-[9px] sm:text-[10px] text-stone-400 block mt-0.5">
                                 ({language === 'JP' ? '税込' : language === 'EN' ? 'Tax incl.' : 'Pajak'} ¥{displayPriceTax.toLocaleString()})
                               </span>

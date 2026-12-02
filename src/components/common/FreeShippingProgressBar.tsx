@@ -1,7 +1,7 @@
 import React from 'react';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { convertJpyToIdr, formatIdr, formatJpy, useExchangeRate } from '../../utils/currency';
+import { formatJpy } from '../../utils/currency';
 
 interface FreeShippingProgressBarProps {
   compact?: boolean;
@@ -14,10 +14,6 @@ export const FreeShippingProgressBar: React.FC<FreeShippingProgressBarProps> = (
 }) => {
   const { subtotalTax, freeShippingThreshold, isFreeShipping, remainingForFreeShipping } = useCart();
   const { language } = useLanguage();
-  const exchangeRate = useExchangeRate();
-
-  const remainingIdr = convertJpyToIdr(remainingForFreeShipping, exchangeRate);
-  const thresholdIdr = convertJpyToIdr(freeShippingThreshold, exchangeRate);
 
   return (
     <div
@@ -74,9 +70,6 @@ export const FreeShippingProgressBar: React.FC<FreeShippingProgressBarProps> = (
                   <span className="text-[#c41230] font-black font-mono underline decoration-[#c41230]/30 underline-offset-2">
                     {formatJpy(remainingForFreeShipping)}
                   </span>
-                  <span className="text-stone-500 font-semibold font-mono text-[11px] sm:text-xs">
-                    ({formatIdr(remainingIdr)})
-                  </span>
                   <span>
                     {language === 'JP'
                       ? 'で無料になります！'
@@ -89,8 +82,8 @@ export const FreeShippingProgressBar: React.FC<FreeShippingProgressBarProps> = (
                   {language === 'JP'
                     ? `※ 合計 ¥${freeShippingThreshold.toLocaleString()} 以上のお買い物で全国送料無料`
                     : language === 'EN'
-                    ? `* Free shipping applies automatically for orders of ${formatJpy(freeShippingThreshold)} (${formatIdr(thresholdIdr)}) or more.`
-                    : `* Gratis ongkir otomatis berlaku untuk total belanja minimal ${formatJpy(freeShippingThreshold)} (${formatIdr(thresholdIdr)}).`}
+                    ? `* Free shipping applies automatically for orders of ${formatJpy(freeShippingThreshold)} or more.`
+                    : `* Gratis ongkir otomatis berlaku untuk total belanja minimal ${formatJpy(freeShippingThreshold)}.`}
                 </p>
               </>
             )}

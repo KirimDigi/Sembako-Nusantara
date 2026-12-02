@@ -4,14 +4,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { assetUrl } from '../../utils/assets';
 import { useLanguage } from '../../context/LanguageContext';
 import { useCart } from '../../context/CartContext';
-import { useExchangeRate, convertJpyToIdr, formatIdr } from '../../utils/currency';
 
 export const DraggableWhatsAppButton: React.FC = () => {
   const { language } = useLanguage();
   const { subtotalTax, freeShippingThreshold, isFreeShipping, remainingForFreeShipping } = useCart();
-  const exchangeRate = useExchangeRate();
-  const remainingIdr = convertJpyToIdr(remainingForFreeShipping, exchangeRate);
-  const thresholdIdr = convertJpyToIdr(freeShippingThreshold, exchangeRate);
   const progressPercent = Math.min(100, Math.round((subtotalTax / freeShippingThreshold) * 100));
 
   const isDraggingRef = useRef<boolean>(false);
@@ -207,9 +203,6 @@ export const DraggableWhatsAppButton: React.FC = () => {
                     <strong className="text-[#c41230] font-black font-mono text-sm underline decoration-[#c41230]/30">
                       ¥{remainingForFreeShipping.toLocaleString()}
                     </strong>
-                    <span className="text-stone-400 text-[11px] ml-1 font-semibold">
-                      ({formatIdr(remainingIdr)})
-                    </span>
                     <span>
                       {language === 'JP'
                         ? ' で全国送料無料になります！'
@@ -237,7 +230,7 @@ export const DraggableWhatsAppButton: React.FC = () => {
                   <p className="text-[10px] text-stone-400 leading-tight">
                     * {language === 'JP'
                         ? '合計 ¥15,000 以上のお買い物で全国送料無料'
-                        : `Gratis ongkir otomatis berlaku untuk total belanja minimal ¥15,000 (${formatIdr(thresholdIdr)}).`}
+                        : 'Gratis ongkir otomatis berlaku untuk total belanja minimal ¥15,000.'}
                   </p>
                 </div>
               )}

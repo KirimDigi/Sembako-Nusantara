@@ -673,27 +673,13 @@ export const CheckoutPage: React.FC = () => {
               <div className="flex justify-between">
                 <span>Subtotal Produk:</span>
                 <span>
-                  {selectedCurrency === 'IDR' ? (
-                    <>
-                      <strong className="text-stone-900">{formatIdr(subtotalTaxIdr)}</strong>{' '}
-                      <span className="text-[10px] text-stone-400">({formatJpy(subtotalTax)})</span>
-                    </>
-                  ) : (
-                    <>
-                      <strong className="text-stone-900">{formatJpy(subtotalTax)}</strong>{' '}
-                      <span className="text-[10px] text-stone-500 font-medium">({formatIdr(subtotalTaxIdr)})</span>
-                    </>
-                  )}
+                  <strong className="text-stone-900">{formatJpy(subtotalTax)}</strong>
                 </span>
               </div>
               {discountVal > 0 && (
                 <div className="flex justify-between text-emerald-700 font-bold">
                   <span>Potongan Voucher:</span>
-                  <span>
-                    {selectedCurrency === 'IDR'
-                      ? `-${formatIdr(discountValIdr)}`
-                      : `-${formatJpy(discountVal)} (${formatIdr(discountValIdr)})`}
-                  </span>
+                  <span>-{formatJpy(discountVal)}</span>
                 </div>
               )}
               <div className="flex justify-between">
@@ -701,16 +687,8 @@ export const CheckoutPage: React.FC = () => {
                 <span>
                   {isFreeShipping ? (
                     <span className="text-emerald-600 font-bold">GRATIS</span>
-                  ) : selectedCurrency === 'IDR' ? (
-                    <>
-                      <strong className="text-stone-900">{formatIdr(shippingFeeIdr)}</strong>{' '}
-                      <span className="text-[10px] text-stone-400">({formatJpy(shippingFee)})</span>
-                    </>
                   ) : (
-                    <>
-                      <strong className="text-stone-900">{formatJpy(shippingFee)}</strong>{' '}
-                      <span className="text-[10px] text-stone-500 font-medium">({formatIdr(shippingFeeIdr)})</span>
-                    </>
+                    <strong className="text-stone-900">{formatJpy(shippingFee)}</strong>
                   )}
                 </span>
               </div>
@@ -720,15 +698,8 @@ export const CheckoutPage: React.FC = () => {
                 <div className="flex justify-between items-baseline text-base font-bold text-[#c41230]">
                   <span>Total Bayar:</span>
                   <span className="text-2xl font-black">
-                    {selectedCurrency === 'IDR' ? formatIdr(grandTotalIdr) : formatJpy(grandTotal)}
+                    {formatJpy(grandTotal)}
                   </span>
-                </div>
-                <div className="text-[11px] text-stone-500 text-right mt-0.5">
-                  {selectedCurrency === 'IDR' ? (
-                    <span>Ekuivalen: {formatJpy(grandTotal)} • Kurs 1 JPY = Rp {exchangeRate}</span>
-                  ) : (
-                    <span className="font-bold text-emerald-700">≈ {formatIdr(grandTotalIdr)} • Kurs 1 JPY = Rp {exchangeRate}</span>
-                  )}
                 </div>
               </div>
             </div>
@@ -908,14 +879,7 @@ export const CheckoutPage: React.FC = () => {
                 <span className="text-stone-900">Total Pembayaran:</span>
                 <div className="text-right">
                   <span className="text-[#c41230] text-sm font-black block">
-                    {completedOrder.currency === 'IDR'
-                      ? formatIdr(completedOrder.totalAmountIDR || convertJpyToIdr(completedOrder.totalAmount))
-                      : formatJpy(completedOrder.totalAmount)}
-                  </span>
-                  <span className="text-[10px] text-stone-400 font-normal">
-                    {completedOrder.currency === 'IDR'
-                      ? `(${formatJpy(completedOrder.totalAmount)})`
-                      : `(${formatIdr(completedOrder.totalAmountIDR || convertJpyToIdr(completedOrder.totalAmount))})`}
+                    {formatJpy(completedOrder.totalAmount)}
                   </span>
                 </div>
               </div>

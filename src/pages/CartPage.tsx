@@ -7,7 +7,6 @@ import { useAdmin } from '../context/AdminContext';
 import { FreeShippingProgressBar } from '../components/common/FreeShippingProgressBar';
 import { assetUrl } from '../utils/assets';
 import { resolveProductImage, getPlaceholderImage } from '../components/common/ProductImage';
-import { useExchangeRate, convertJpyToIdr, formatIdr } from '../utils/currency';
 
 export const CartPage: React.FC = () => {
   const { isAuthenticated } = useAuth();
@@ -24,7 +23,6 @@ export const CartPage: React.FC = () => {
 
   const { t, language } = useLanguage();
   const { applyVoucher } = useAdmin();
-  const exchangeRate = useExchangeRate();
 
   const [voucherInput, setVoucherInput] = useState<string>('');
   const [appliedVoucherCode, setAppliedVoucherCode] = useState<string>('');
@@ -241,14 +239,12 @@ export const CartPage: React.FC = () => {
                   <span>{t('subtotal_label')}:</span>
                   <div className="text-right">
                     <span className="font-semibold text-stone-900">¥{subtotal.toLocaleString()}</span>
-                    <span className="text-[11px] text-stone-500 font-medium block">≈ {formatIdr(convertJpyToIdr(subtotal, exchangeRate))}</span>
                   </div>
                 </div>
                 <div className="flex justify-between items-baseline">
                   <span>{t('tax_label')}:</span>
                   <div className="text-right">
                     <span className="font-semibold text-stone-900">¥{(subtotalTax - subtotal).toLocaleString()}</span>
-                    <span className="text-[11px] text-stone-500 font-medium block">≈ {formatIdr(convertJpyToIdr(subtotalTax - subtotal, exchangeRate))}</span>
                   </div>
                 </div>
                 {discountVal > 0 && (
@@ -256,7 +252,6 @@ export const CartPage: React.FC = () => {
                     <span>Diskon Voucher ({appliedVoucherCode}):</span>
                     <div className="text-right">
                       <span>-¥{discountVal.toLocaleString()}</span>
-                      <span className="text-[11px] block">≈ -{formatIdr(convertJpyToIdr(discountVal, exchangeRate))}</span>
                     </div>
                   </div>
                 )}
@@ -266,10 +261,7 @@ export const CartPage: React.FC = () => {
                     {isFreeShipping ? (
                       <span className="text-[#15803D] font-bold">{t('free_badge')}</span>
                     ) : (
-                      <>
-                        <span className="font-semibold text-stone-900">¥{shippingFee.toLocaleString()}</span>
-                        <span className="text-[11px] text-stone-500 font-medium block">≈ {formatIdr(convertJpyToIdr(shippingFee, exchangeRate))}</span>
-                      </>
+                      <span className="font-semibold text-stone-900">¥{shippingFee.toLocaleString()}</span>
                     )}
                   </div>
                 </div>
@@ -285,16 +277,10 @@ export const CartPage: React.FC = () => {
                 <div>
                   <span className="font-bold text-sm text-stone-900 block">{t('grand_total_label')}:</span>
                   <span className="text-[10px] text-stone-400 block">{t('tax_included')}</span>
-                  <div className="mt-1.5 inline-flex items-center gap-1 text-[10px] text-stone-600 bg-stone-100 px-2 py-0.5 rounded-md font-mono">
-                    <span>Kurs: 1 JPY ≈ Rp {exchangeRate}</span>
-                  </div>
                 </div>
                 <div className="text-right">
                   <div className="font-black text-2xl text-[#c41230] tracking-tight">
                     ¥{finalTotal.toLocaleString()}
-                  </div>
-                  <div className="font-bold text-sm text-emerald-700 mt-0.5">
-                    ≈ {formatIdr(convertJpyToIdr(finalTotal, exchangeRate))}
                   </div>
                 </div>
               </div>

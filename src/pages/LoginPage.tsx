@@ -425,7 +425,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login' }) =
       {/* Main Mobile App Card Container */}
       <div className="relative z-10 w-full max-w-[440px] bg-white rounded-[32px] sm:rounded-[36px] shadow-[0_25px_60px_-15px_rgba(0,0,0,0.65)] overflow-hidden border border-stone-200/80 flex flex-col">
         {/* =========================================================================
-            TOP SECTION: VIDEO BACKGROUND (Cartoon_cat_carrying_groceries_full_landscape.mp4)
+            TOP SECTION: VIDEO BACKGROUND (login-hero-cat.mp4 - compressed faststart)
         ========================================================================= */}
         <div className="relative w-full h-[220px] sm:h-[250px] bg-stone-900 overflow-hidden">
           <video
@@ -433,12 +433,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login' }) =
             loop
             muted
             playsInline
-            preload="metadata"
+            preload="auto"
             className="w-full h-full object-cover object-center select-none pointer-events-none"
-            poster={assetUrl('logo-transparent.png')}
+            poster={assetUrl('login-hero-cat-poster.jpg')}
           >
             <source
-              src={assetUrl('Cartoon_cat_carrying_groceries_1080p_20261009100736.mp4')}
+              src={assetUrl('login-hero-cat.mp4')}
               type="video/mp4"
             />
           </video>
